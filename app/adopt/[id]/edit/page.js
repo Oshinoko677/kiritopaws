@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import PhotoInput from "../../../components/PhotoInput";
 import { petsApi } from "../../../lib/pets";
 import { PET_TYPES } from "../../../lib/constants";
 import { useApp } from "../../../providers";
@@ -26,6 +27,7 @@ export default function EditPet() {
   const [ownerId, setOwnerId] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (authReady && !user) router.push("/login");
@@ -79,6 +81,7 @@ export default function EditPet() {
             <input className={box} value={form[k]} onChange={set(k)} />
           </label>
         ))}
+        <PhotoInput onBusy={setUploading} onUpload={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
         <label className="block">
           Pet type
           <select className={box} value={form.type} onChange={set("type")}>
@@ -99,7 +102,7 @@ export default function EditPet() {
           <textarea className={box} rows={4} value={form.story} onChange={set("story")} />
         </label>
         {error && <p role="alert" className="text-red-600">{error}</p>}
-        <button disabled={busy} className="w-full bg-purple-700 text-white py-3 rounded-lg font-semibold disabled:opacity-60">
+        <button disabled={busy || uploading} className="w-full bg-purple-700 text-white py-3 rounded-lg font-semibold disabled:opacity-60">
           {busy ? "Saving..." : "Save changes"}
         </button>
       </form>

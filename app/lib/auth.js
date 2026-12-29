@@ -37,3 +37,7 @@ export function logout() {
   localStorage.removeItem(USER_KEY);
   supabase.auth.signOut();
 }
+
+export async function requestPasswordReset(email) {
+  await run(supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" }));
+}
