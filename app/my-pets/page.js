@@ -1,6 +1,7 @@
 
 "use client";
 
+import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { petsApi } from "../lib/pets";
@@ -148,17 +149,7 @@ export default function MyPets() {
 
               {/* Image */}
 
-              {pet.imageUrl ? (
-                <img
-                  src={pet.imageUrl}
-                  alt={pet.name}
-                  className="w-full h-52 object-cover"
-                />
-              ) : (
-                <div className="w-full h-52 bg-gray-100 flex items-center justify-center text-5xl">
-                  🐾
-                </div>
-              )}
+              <SafeImage src={pet.imageUrl} alt={pet.name} className="w-full h-52" sizes="(max-width: 640px) 100vw, 360px" />
 
               <div className="p-4">
 

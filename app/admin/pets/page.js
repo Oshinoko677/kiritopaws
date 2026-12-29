@@ -1,5 +1,6 @@
 "use client";
 
+import SafeImage from "../../components/SafeImage";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -121,17 +122,7 @@ export default function AdminPets() {
                   <tr key={pet.id} className="hover:bg-slate-50">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        {pet.imageUrl ? (
-                          <img
-                            src={pet.imageUrl}
-                            alt={pet.name}
-                            className="h-12 w-12 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100">
-                            🐾
-                          </span>
-                        )}
+                        <SafeImage src={pet.imageUrl} alt={pet.name} className="h-12 w-12 shrink-0 rounded-lg" sizes="48px" emojiClass="text-base" />
                         <span className="font-semibold text-slate-900">{pet.name}</span>
                       </div>
                     </td>

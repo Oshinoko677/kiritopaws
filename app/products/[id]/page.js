@@ -23,7 +23,7 @@ export default async function ProductDetail({ params }) {
     <main className="max-w-5xl mx-auto px-4 mt-4">
       <Link href="/products" className="text-sm text-purple-700">← Back to shop</Link>
       <div className="mt-3 bg-white rounded-2xl p-4 md:p-6 grid md:grid-cols-2 gap-6">
-        <SafeImage src={product.image_url} alt={product.name} className="w-full h-72 md:h-96 rounded-2xl" fit="contain" />
+        <SafeImage src={product.image_url} alt={product.name} className="w-full h-72 md:h-96 rounded-2xl" fit="contain" sizes="(max-width: 768px) 100vw, 480px" eager />
         <div className="text-black">
           <p className="text-sm text-gray-500">{product.category}</p>
           <h1 className="text-2xl font-bold mt-1">{product.name}</h1>
