@@ -31,10 +31,16 @@ export default function Providers({ children }) {
   }, []);
 
   useEffect(() => {
-    refreshUser();
-    refreshCart();
-    setAuthReady(true);
-    syncUser().then(() => { refreshUser(); refreshCart(); }).catch(() => {});
+    // Runs after the effect, so the first render is not interrupted
+    Promise.resolve()
+      .then(() => {
+        refreshUser();
+        refreshCart();
+        setAuthReady(true);
+        return syncUser();
+      })
+      .then(() => { refreshUser(); refreshCart(); })
+      .catch(() => {});
 
     function onStorage(e) {
       if (e.key === "kiritopaws_user") {

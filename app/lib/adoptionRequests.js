@@ -1,7 +1,7 @@
 import { supabase, run } from "./supabase";
 
 const toRequest = (r) => ({
-  id: r.id, message: r.message, status: r.status, createdAt: r.created_at,
+  id: r.id, petId: r.pet_id, message: r.message, status: r.status, createdAt: r.created_at,
   applicantName: r.applicant_name, applicantEmail: r.applicant_email,
   petName: r.pets?.name, petLocation: r.pets?.location, petImageUrl: r.pets?.image_url, ownerName: r.pets?.owner_name,
 });

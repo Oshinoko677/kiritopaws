@@ -120,7 +120,7 @@ export default function AdminLayout({ children }) {
       </nav>
 
       <div className="border-t border-slate-800 p-4">
-        <p className="text-xs text-slate-500">KritoPaws admin workspace</p>
+        <p className="text-xs text-slate-500">KiritoPaws admin workspace</p>
       </div>
     </aside>
   );
