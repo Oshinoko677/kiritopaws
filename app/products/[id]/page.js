@@ -2,13 +2,13 @@ import Link from "next/link";
 import AddToCart from "../../components/AddToCart";
 import ProductCard from "../../components/ProductCard";
 import SafeImage from "../../components/SafeImage";
-import { supabase } from "../../lib/supabase";
+import { fetchAllProducts, fetchProductById } from "../../lib/products";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductDetail({ params }) {
   const { id } = await params;
-  const { data: product } = await supabase.from("products").select("*").eq("id", id).single();
+  const product = await fetchProductById(id);
 
   if (!product) {
     return (
@@ -18,12 +18,10 @@ export default async function ProductDetail({ params }) {
     );
   }
 
-  const { data: related } = await supabase
-    .from("products")
-    .select("*")
-    .eq("category", product.category)
-    .neq("id", product.id)
-    .limit(4);
+  let related = await fetchAllProducts();
+  related = related
+    .filter((p) => p.category === product.category && p.id !== product.id)
+    .slice(0, 4);
 
   const price = Number(product.price);
   const oldPrice = Number(product.old_price || 0);
@@ -52,7 +50,7 @@ export default async function ProductDetail({ params }) {
         </div>
       </div>
 
-      {related && related.length > 0 && (
+      {related.length > 0 && (
         <>
           <h2 className="mt-8 mb-3 text-lg font-bold text-black">You may also like</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">

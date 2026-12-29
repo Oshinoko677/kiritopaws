@@ -1,20 +1,27 @@
 import Link from "next/link";
-import { supabase } from "../lib/supabase";
-import { CATEGORIES } from "../lib/constants";
 import ProductCard from "../components/ProductCard";
+import { CATEGORIES } from "../lib/constants";
+import { fetchAllProducts } from "../lib/products";
 
 export const dynamic = "force-dynamic";
 
 export default async function Products({ searchParams }) {
   const sp = await searchParams;
-  const category = sp.category || "";
+  const category = (sp.category || "").trim();
   const q = (sp.q || "").trim();
 
-  let query = supabase.from("products").select("*").order("id");
-  if (category) query = query.eq("category", category);
-  if (q) query = query.ilike("name", "%" + q + "%");
-  const { data } = await query;
-  const products = data || [];
+  const all = await fetchAllProducts();
+  let products = all;
+
+  if (category) {
+    const cat = category.toLowerCase();
+    products = products.filter((p) => (p.category || "").toLowerCase() === cat);
+  }
+
+  if (q) {
+    const needle = q.toLowerCase();
+    products = products.filter((p) => (p.name || "").toLowerCase().includes(needle));
+  }
 
   const chip = "rounded-full px-4 py-1.5 text-sm whitespace-nowrap ";
 
@@ -23,15 +30,19 @@ export default async function Products({ searchParams }) {
       <h1 className="text-2xl font-bold text-black">
         {q ? 'Results for "' + q + '"' : category ? category : "All products"}
       </h1>
+
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-        <Link href="/products" className={chip + (!category ? "bg-purple-700 text-white" : "bg-white text-purple-900")}>
+        <Link
+          href="/products"
+          className={chip + (!category ? "bg-purple-700 text-white" : "bg-white text-purple-900")}
+        >
           All
         </Link>
         {CATEGORIES.map((c) => (
           <Link
             key={c}
-            href={"/products?category=" + c}
-            className={chip + (category === c ? "bg-purple-700 text-white" : "bg-white text-purple-900")}
+            href={"/products?category=" + encodeURIComponent(c)}
+            className={chip + (category.toLowerCase() === c.toLowerCase() ? "bg-purple-700 text-white" : "bg-white text-purple-900")}
           >
             {c}
           </Link>

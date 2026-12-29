@@ -1,73 +1,88 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
-import { supabase } from "./lib/supabase";
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { getUser, isLoggedIn, syncUser } from "./lib/auth";
+import { getCart, addToCart, updateCartItem, removeCartItem, clearCart } from "./lib/cart";
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
+const EMPTY_CART = { id: 0, items: [], total: 0, itemCount: 0 };
+
 export default function Providers({ children }) {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [cart, setCart] = useState([]);
-  const [cartReady, setCartReady] = useState(false);
+  const [cart, setCart] = useState(EMPTY_CART);
 
-  useEffect(() => {
+  const refreshUser = useCallback(() => {
+    setUser(isLoggedIn() ? getUser() : null);
+  }, []);
+
+  const refreshCart = useCallback(async () => {
+    if (!isLoggedIn()) {
+      setCart(EMPTY_CART);
+      return;
+    }
     try {
-      const saved = localStorage.getItem("kp_cart");
-      if (saved) setCart(JSON.parse(saved));
-    } catch (e) {}
-    setCartReady(true);
-
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session ? data.session.user : null);
-      setAuthReady(true);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session ? session.user : null);
-    });
-    return () => sub.subscription.unsubscribe();
+      const data = await getCart();
+      setCart(data && data.items ? data : EMPTY_CART);
+    } catch {
+      setCart(EMPTY_CART);
+    }
   }, []);
 
   useEffect(() => {
-    if (!cartReady) return;
-    try {
-      localStorage.setItem("kp_cart", JSON.stringify(cart));
-    } catch (e) {}
-  }, [cart, cartReady]);
+    refreshUser();
+    refreshCart();
+    setAuthReady(true);
+    syncUser().then(() => { refreshUser(); refreshCart(); }).catch(() => {});
 
-  function addToCart(product, qty) {
-    const amount = qty || 1;
-    setCart((prev) => {
-      const found = prev.find((i) => i.id === product.id);
-      if (found) {
-        return prev.map((i) => (i.id === product.id ? { ...i, qty: i.qty + amount } : i));
+    function onStorage(e) {
+      if (e.key === "kiritopaws_user") {
+        refreshUser();
+        refreshCart();
       }
-      return [
-        ...prev,
-        { id: product.id, name: product.name, price: Number(product.price), image_url: product.image_url, qty: amount },
-      ];
-    });
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [refreshUser, refreshCart]);
+
+  async function add(productId, qty = 1) {
+    const data = await addToCart(Number(productId), Number(qty));
+    setCart(data && data.items ? data : EMPTY_CART);
   }
 
-  function setQty(id, qty) {
+  async function setQty(productId, qty) {
     if (qty < 1) return;
-    setCart((prev) => prev.map((i) => (i.id === id ? { ...i, qty } : i)));
+    const data = await updateCartItem(Number(productId), Number(qty));
+    setCart(data && data.items ? data : EMPTY_CART);
   }
 
-  function removeFromCart(id) {
-    setCart((prev) => prev.filter((i) => i.id !== id));
+  async function remove(productId) {
+    const data = await removeCartItem(Number(productId));
+    setCart(data && data.items ? data : EMPTY_CART);
   }
 
-  function clearCart() {
-    setCart([]);
+  async function clear() {
+    await clearCart();
+    setCart(EMPTY_CART);
   }
-
-  const cartCount = cart.reduce((n, i) => n + i.qty, 0);
-  const cartTotal = cart.reduce((n, i) => n + i.qty * i.price, 0);
 
   return (
     <AppContext.Provider
-      value={{ user, authReady, cart, cartCount, cartTotal, addToCart, setQty, removeFromCart, clearCart }}
+      value={{
+        user,
+        authReady,
+        refreshUser,
+        refreshCart,
+        cart: cart?.items || [],
+        cartItems: cart?.items || [],
+        cartCount: cart?.itemCount || 0,
+        cartTotal: cart?.total || 0,
+        addToCart: add,
+        setQty,
+        removeFromCart: remove,
+        clearCart: clear,
+      }}
     >
       {children}
     </AppContext.Provider>

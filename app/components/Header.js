@@ -1,22 +1,26 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "../providers";
-import { supabase } from "../lib/supabase";
+import { logout as apiLogout } from "../lib/auth";
 
 export default function Header() {
-  const { user, cartCount } = useApp();
+  const { user, cartCount, refreshUser } = useApp();
   const router = useRouter();
+  const pathname = usePathname();
   const [q, setQ] = useState("");
+
+  if (pathname?.startsWith("/admin")) return null;
 
   function search(e) {
     e.preventDefault();
     router.push("/products?q=" + encodeURIComponent(q.trim()));
   }
 
-  async function logout() {
-    await supabase.auth.signOut();
+  function logout() {
+    apiLogout();
+    refreshUser();
     router.push("/");
   }
 
@@ -30,8 +34,14 @@ export default function Header() {
     tabs.push({ label: "My Pets", href: "/my-pets" });
     tabs.push({ label: "My Orders", href: "/orders" });
   }
+  if (user?.role === "Customer") {
+    tabs.push({ label: "My Adoption Requests", href: "/my-adoption-requests" });
+  }
+  if (user?.role === "Admin") {
+    tabs.push({ label: "Admin Dashboard", href: "/admin" });
+  }
 
-  const name = user && user.user_metadata && user.user_metadata.owner_name;
+  const name = user && user.ownerName;
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-20">

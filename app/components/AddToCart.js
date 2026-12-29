@@ -4,20 +4,40 @@ import { useRouter } from "next/navigation";
 import { useApp } from "../providers";
 
 export default function AddToCart({ product }) {
-  const { addToCart } = useApp();
+  const { user, addToCart } = useApp();
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
 
-  function add() {
-    addToCart(product, qty);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+  async function add() {
+    setMsg("");
+    if (!user) { router.push("/login"); return; }
+    setBusy(true);
+    try {
+      await addToCart(Number(product.id), qty);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    } catch (e) {
+      setMsg(e.message || "Could not add to cart.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function buyNow() {
-    addToCart(product, qty);
-    router.push("/cart");
+  async function buyNow() {
+    setMsg("");
+    if (!user) { router.push("/login"); return; }
+    setBusy(true);
+    try {
+      await addToCart(Number(product.id), qty);
+      router.push("/cart");
+    } catch (e) {
+      setMsg(e.message || "Could not add to cart.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -31,13 +51,14 @@ export default function AddToCart({ product }) {
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button onClick={add} className="bg-purple-100 text-purple-900 px-6 py-2.5 rounded-full font-medium">
+        <button onClick={add} disabled={busy} className="bg-purple-100 text-purple-900 px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
           {added ? "Added to cart ✓" : "Add to cart"}
         </button>
-        <button onClick={buyNow} className="bg-purple-700 text-white px-6 py-2.5 rounded-full font-medium">
+        <button onClick={buyNow} disabled={busy} className="bg-purple-700 text-white px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
           Buy now
         </button>
       </div>
+      {msg && <p className="mt-2 text-sm text-red-600">{msg}</p>}
     </div>
   );
 }

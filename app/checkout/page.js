@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { supabase } from "../lib/supabase";
 import { useApp } from "../providers";
+import { checkout } from "../lib/cart";
 
 export default function Checkout() {
-  const { user, authReady, cart, cartTotal, clearCart } = useApp();
+  const { user, authReady, cartItems, cartTotal, refreshCart } = useApp();
   const router = useRouter();
   const [f, setF] = useState({ name: "", phone: "", address: "" });
   const [msg, setMsg] = useState("");
@@ -25,7 +25,7 @@ export default function Checkout() {
     );
   }
 
-  if (cart.length === 0) {
+  if (!cartItems || cartItems.length === 0) {
     return (
       <main className="max-w-md mx-auto mt-10 bg-white p-6 rounded-2xl text-black">
         Your cart is empty. <Link href="/products" className="text-purple-700 underline">Go shopping</Link>
@@ -40,19 +40,19 @@ export default function Checkout() {
     }
     setBusy(true);
     setMsg("");
-    const { error } = await supabase.rpc("place_order", {
-      p_name: f.name.trim(),
-      p_phone: f.phone.trim(),
-      p_address: f.address.trim(),
-      p_items: cart.map((i) => ({ id: i.id, qty: i.qty })),
-    });
-    setBusy(false);
-    if (error) {
-      setMsg(error.message);
-      return;
+    try {
+      await checkout({
+        fullName: f.name.trim(),
+        phone: f.phone.trim(),
+        address: f.address.trim(),
+      });
+      await refreshCart();
+      router.push("/orders?placed=1");
+    } catch (e) {
+      setMsg(e.message || "Checkout failed.");
+    } finally {
+      setBusy(false);
     }
-    clearCart();
-    router.push("/orders?placed=1");
   }
 
   return (
@@ -74,8 +74,8 @@ export default function Checkout() {
       </section>
       <section className="bg-white rounded-2xl p-5 h-fit">
         <h2 className="text-lg font-bold text-black mb-3">Order summary</h2>
-        {cart.map((i) => (
-          <div key={i.id} className="flex justify-between text-sm text-black py-1">
+        {cartItems.map((i) => (
+          <div key={i.productId} className="flex justify-between text-sm text-black py-1">
             <span>{i.name} × {i.qty}</span>
             <span>Rs. {i.price * i.qty}</span>
           </div>
