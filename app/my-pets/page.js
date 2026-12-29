@@ -26,7 +26,11 @@ export default function MyPets() {
   }
 
   useEffect(() => {
-    fetchMyPets();
+    petsApi
+      .getMyPets()
+      .then((data) => setPets(data || []))
+      .catch((err) => setError(err.message || "Failed to load your pets."))
+      .finally(() => setLoading(false));
   }, []);
 
   async function handleDelete(id) {
@@ -107,7 +111,7 @@ export default function MyPets() {
           <div className="text-5xl">🐶</div>
 
           <h2 className="text-xl font-semibold mt-4">
-            You haven't posted any pets yet.
+            You haven&apos;t posted any pets yet.
           </h2>
 
           <p className="text-gray-500 mt-2">

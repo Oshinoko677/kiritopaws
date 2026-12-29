@@ -22,7 +22,10 @@ export const petsApi = {
   },
   create: ({ imageUrl, contact, ...pet }) =>
     run(supabase.rpc("create_pet", { p_pet: { ...pet, image_url: imageUrl }, p_contact: contact })),
-  update: (id, { imageUrl, contact, ...pet }) =>
-    run(supabase.from("pets").update({ ...pet, ...(imageUrl !== undefined && { image_url: imageUrl }) }).eq("id", id).select().single()),
+  update: async (id, { imageUrl, contact, ...pet }) => {
+    const row = await run(supabase.from("pets").update({ ...pet, ...(imageUrl !== undefined && { image_url: imageUrl }) }).eq("id", id).select().single());
+    if (contact !== undefined) await run(supabase.from("pet_contacts").upsert({ pet_id: row.id, contact }));
+    return row;
+  },
   delete: (id) => run(supabase.from("pets").delete().eq("id", id).select().single()),
 };

@@ -165,6 +165,12 @@ export default function AdminPets() {
                       >
                         View
                       </Link>
+                      <Link
+                        href={`/adopt/${pet.id}/edit`}
+                        className="ml-4 font-medium text-purple-700 hover:underline"
+                      >
+                        Edit
+                      </Link>
                     </td>
                   </tr>
                 ))}
@@ -173,12 +179,6 @@ export default function AdminPets() {
           </div>
         </section>
       )}
-
-      <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        Owner editing and listing removal are not enabled here because the current backend
-        restricts update/delete to the listing owner. Admin-wide pet update/delete authorization
-        requires backend changes.
-      </div>
     </div>
   );
 }
