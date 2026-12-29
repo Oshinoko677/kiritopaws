@@ -1,23 +1,32 @@
 import Link from "next/link";
-import { supabase } from "./lib/supabase";
 import { CATEGORIES } from "./lib/constants";
 import ProductCard from "./components/ProductCard";
 import PetCard from "./components/PetCard";
+import { fetchAllProducts } from "./lib/products";
+import { petsApi } from "./lib/pets";
 
 export const dynamic = "force-dynamic";
 
+async function fetchProducts() {
+  try {
+    const all = await fetchAllProducts();
+    return all.sort((a, b) => b.sold - a.sold).slice(0, 8);
+  } catch {
+    return [];
+  }
+}
+
+async function fetchPets() {
+  try {
+    const pets = await petsApi.getAll(false);
+    return pets.slice(0, 4);
+  } catch {
+    return [];
+  }
+}
+
 export default async function Home() {
-  const { data: products } = await supabase
-    .from("products")
-    .select("*")
-    .order("sold", { ascending: false })
-    .limit(8);
-  const { data: pets } = await supabase
-    .from("pets")
-    .select("*")
-    .eq("adopted", false)
-    .order("created_at", { ascending: false })
-    .limit(4);
+  const [products, pets] = await Promise.all([fetchProducts(), fetchPets()]);
 
   const list = products || [];
   const petList = pets || [];
@@ -36,19 +45,32 @@ export default async function Home() {
               {c}
             </Link>
           ))}
-          <Link href="/adopt" className="block py-1.5 text-sm text-purple-700 font-medium">
+          <Link
+            href="/adopt"
+            className="block py-1.5 text-sm text-purple-700 font-medium"
+          >
             Adopt a pet
           </Link>
         </aside>
 
         <section className="flex-1 min-h-48 md:min-h-72 rounded-2xl bg-gradient-to-r from-purple-200 to-purple-300 flex flex-col items-center justify-center text-center text-purple-900 p-6">
-          <h1 className="text-3xl md:text-5xl font-extrabold">Everything your pet needs 🐾</h1>
-          <p className="mt-2">Shop food, toys and care. Or help a pet find a home.</p>
+          <h1 className="text-3xl md:text-5xl font-extrabold">
+            Everything your pet needs 🐾
+          </h1>
+          <p className="mt-2">
+            Shop food, toys and care. Or help a pet find a home.
+          </p>
           <div className="mt-4 flex flex-wrap gap-3 justify-center">
-            <Link href="/products" className="bg-purple-700 text-white font-semibold px-6 py-2 rounded-full">
+            <Link
+              href="/products"
+              className="bg-purple-700 text-white font-semibold px-6 py-2 rounded-full"
+            >
               Shop now
             </Link>
-            <Link href="/adopt" className="bg-white text-purple-700 font-semibold px-6 py-2 rounded-full">
+            <Link
+              href="/adopt"
+              className="bg-white text-purple-700 font-semibold px-6 py-2 rounded-full"
+            >
               Adopt a pet
             </Link>
           </div>
@@ -70,7 +92,10 @@ export default async function Home() {
       <section className="mt-6 bg-white rounded-2xl p-4">
         <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-3">
           <h2 className="text-lg font-bold text-purple-700">⚡ Flash Sale</h2>
-          <Link href="/products" className="text-sm border border-purple-700 text-purple-700 px-3 py-1 rounded-full">
+          <Link
+            href="/products"
+            className="text-sm border border-purple-700 text-purple-700 px-3 py-1 rounded-full"
+          >
             Shop all
           </Link>
         </div>
@@ -80,18 +105,26 @@ export default async function Home() {
           ))}
         </div>
         {list.length === 0 && (
-          <p className="text-gray-500 text-sm">No products yet. Run the products part of supabase.sql.</p>
+          <p className="text-gray-500 text-sm">No products yet.</p>
         )}
       </section>
 
       <section className="mt-6">
         <div className="flex justify-between items-center mb-3">
-          <h2 className="text-lg font-bold text-black">Pets looking for a home</h2>
-          <Link href="/adopt" className="text-sm text-purple-700">See all</Link>
+          <h2 className="text-lg font-bold text-black">
+            Pets looking for a home
+          </h2>
+          <Link href="/adopt" className="text-sm text-purple-700">
+            See all
+          </Link>
         </div>
         {petList.length === 0 ? (
           <p className="text-gray-500 text-sm">
-            No pets posted yet. <Link href="/adopt/new" className="text-purple-700 underline">Post the first one</Link>.
+            No pets posted yet.{" "}
+            <Link href="/adopt/new" className="text-purple-700 underline">
+              Post the first one
+            </Link>
+            .
           </p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">

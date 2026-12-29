@@ -1,80 +1,218 @@
+
 "use client";
-import Link from "next/link";
+
 import { useEffect, useState } from "react";
-import { useApp } from "../providers";
-import { supabase } from "../lib/supabase";
-import SafeImage from "../components/SafeImage";
-import { PET_EMOJI } from "../lib/constants";
+import Link from "next/link";
+import { petsApi } from "../lib/pets";
 
 export default function MyPets() {
-  const { user, authReady } = useApp();
-  const [pets, setPets] = useState(null);
-  const [msg, setMsg] = useState("");
+  const [pets, setPets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
-  async function load() {
-    const { data } = await supabase
-      .from("pets")
-      .select("*")
-      .eq("owner_id", user.id)
-      .order("created_at", { ascending: false });
-    setPets(data || []);
+  async function fetchMyPets() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await petsApi.getMyPets();
+      setPets(data || []);
+    } catch (err) {
+      setError(err.message || "Failed to load your pets.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
-    if (user) load();
-  }, [user]);
+    fetchMyPets();
+  }, []);
 
-  async function markAdopted(id) {
-    const { error } = await supabase.from("pets").update({ adopted: true }).eq("id", id);
-    if (error) return setMsg(error.message);
-    load();
-  }
-
-  async function remove(id) {
-    if (!window.confirm("Delete this post?")) return;
-    const { error } = await supabase.from("pets").delete().eq("id", id);
-    if (error) return setMsg(error.message);
-    load();
-  }
-
-  if (!authReady) return <main className="p-6 text-black">Loading...</main>;
-  if (!user) {
-    return (
-      <main className="max-w-md mx-auto mt-10 bg-white p-6 rounded-2xl text-black">
-        Please <Link href="/login" className="text-purple-700 underline">login</Link> to manage your pets.
-      </main>
+  async function handleDelete(id) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this pet?"
     );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(id);
+      setError("");
+
+      await petsApi.delete(id);
+      await fetchMyPets();
+    } catch (err) {
+      setError(err.message || "Failed to delete pet.");
+      setDeletingId(null);
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
-    <main className="max-w-3xl mx-auto px-4 mt-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-black">My pet posts</h1>
-        <Link href="/adopt/new" className="bg-purple-700 text-white px-5 py-2 rounded-full text-sm">Post a pet</Link>
+    <main className="max-w-6xl mx-auto px-4 py-8">
+
+      {/* Header */}
+
+      <div className="flex flex-wrap justify-between items-center gap-4">
+
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">
+            My Pets 🐾
+          </h1>
+
+          <p className="text-gray-500 mt-2">
+            Manage the pets you have posted for adoption.
+          </p>
+        </div>
+
+        <Link
+          href="/adopt/new"
+          className="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-full"
+        >
+          + Post a Pet
+        </Link>
+
       </div>
-      {msg && <p className="mt-2 text-sm text-black">{msg}</p>}
-      {pets === null && <p className="mt-4 text-gray-500">Loading...</p>}
-      {pets && pets.length === 0 && <p className="mt-4 text-gray-500">You have not posted any pets yet.</p>}
-      <div className="mt-4 space-y-3">
-        {(pets || []).map((p) => (
-          <div key={p.id} className="bg-white rounded-2xl p-3 flex gap-3 items-center">
-            <SafeImage src={p.image_url} alt={p.name} className="w-20 h-20 rounded-xl shrink-0" emoji={PET_EMOJI[p.type] || "🐾"} />
-            <div className="flex-1 min-w-0 text-black">
-              <Link href={"/adopt/" + p.id} className="font-semibold">{p.name}</Link>
-              <p className="text-sm text-gray-500">{p.type} · {p.location}</p>
-              <p className="text-sm">{p.adopted ? "Found a home 🎉" : "Looking for a home"}</p>
-            </div>
-            <div className="flex flex-col gap-1 text-sm">
-              {!p.adopted && (
-                <button onClick={() => markAdopted(p.id)} className="bg-purple-100 text-purple-900 rounded-full px-3 py-1">
-                  Mark adopted
-                </button>
+
+      {/* Loading */}
+
+      {loading && (
+        <p className="mt-8 text-gray-500">
+          Loading your pets...
+        </p>
+      )}
+
+      {/* Error */}
+
+      {!loading && error && (
+        <div className="mt-8">
+          <p className="text-red-600">{error}</p>
+
+          <button
+            onClick={fetchMyPets}
+            className="mt-3 text-purple-700 underline"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {/* Empty */}
+
+      {!loading && !error && pets.length === 0 && (
+        <div className="mt-10 text-center py-16 bg-gray-50 rounded-2xl">
+
+          <div className="text-5xl">🐶</div>
+
+          <h2 className="text-xl font-semibold mt-4">
+            You haven't posted any pets yet.
+          </h2>
+
+          <p className="text-gray-500 mt-2">
+            Share a pet and help them find a loving home.
+          </p>
+
+          <Link
+            href="/adopt/new"
+            className="inline-block mt-5 bg-purple-700 text-white px-6 py-2 rounded-full"
+          >
+            Post Your First Pet
+          </Link>
+
+        </div>
+      )}
+
+      {/* Pets grid */}
+
+      {!loading && !error && pets.length > 0 && (
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+          {pets.map((pet) => (
+            <div
+              key={pet.id}
+              className="bg-white border rounded-2xl overflow-hidden shadow-sm"
+            >
+
+              {/* Image */}
+
+              {pet.imageUrl ? (
+                <img
+                  src={pet.imageUrl}
+                  alt={pet.name}
+                  className="w-full h-52 object-cover"
+                />
+              ) : (
+                <div className="w-full h-52 bg-gray-100 flex items-center justify-center text-5xl">
+                  🐾
+                </div>
               )}
-              <button onClick={() => remove(p.id)} className="text-gray-500 underline">Delete</button>
+
+              <div className="p-4">
+
+                <div className="flex justify-between items-center gap-2">
+
+                  <h2 className="text-xl font-bold text-gray-900">
+                    {pet.name}
+                  </h2>
+
+                  <span
+                    className={`text-xs px-3 py-1 rounded-full ${
+                      pet.adopted
+                        ? "bg-green-100 text-green-700"
+                        : "bg-purple-100 text-purple-700"
+                    }`}
+                  >
+                    {pet.adopted ? "Adopted" : "Available"}
+                  </span>
+
+                </div>
+
+                <p className="text-gray-500 mt-1">
+                  {pet.type} {pet.breed ? `• ${pet.breed}` : ""}
+                </p>
+
+                <p className="text-gray-500 text-sm mt-2">
+                  {pet.age != null ? `${pet.age} years old` : "Age not specified"}
+                </p>
+
+                {/* Actions */}
+
+                <div className="flex gap-2 mt-5">
+
+                  <Link
+                    href={`/adopt/${pet.id}`}
+                    className="flex-1 text-center border border-purple-700 text-purple-700 py-2 rounded-lg text-sm"
+                  >
+                    View
+                  </Link>
+
+                  <Link
+                    href={`/adopt/${pet.id}/edit`}
+                    className="flex-1 text-center bg-purple-700 text-white py-2 rounded-lg text-sm"
+                  >
+                    Edit
+                  </Link>
+
+                  <button
+                    onClick={() => handleDelete(pet.id)}
+                    disabled={deletingId === pet.id}
+                    className="flex-1 bg-red-600 text-white py-2 rounded-lg text-sm disabled:opacity-50"
+                  >
+                    {deletingId === pet.id ? "Deleting..." : "Delete"}
+                  </button>
+
+                </div>
+
+              </div>
+
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+
+        </div>
+      )}
+
     </main>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../lib/supabase";
+import { login, register } from "../lib/auth";
+import { useApp } from "../providers";
 
 export default function Login() {
   const router = useRouter();
+  const { refreshUser } = useApp();
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,29 +14,26 @@ export default function Login() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit() {
-    setMsg("");
-    if (!email || !password) return setMsg("Enter your email and password.");
-    if (mode === "signup" && !ownerName.trim()) return setMsg("Enter a display name.");
-    setBusy(true);
-    let result;
-    if (mode === "signup") {
-      result = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { owner_name: ownerName.trim() } },
-      });
-    } else {
-      result = await supabase.auth.signInWithPassword({ email, password });
-    }
-    setBusy(false);
-    if (result.error) return setMsg(result.error.message);
-    if (!result.data.session) {
-      return setMsg("Account created. Check your email to confirm, then login.");
-    }
-    router.push("/");
-  }
+async function submit() {
+  setMsg("");
+  if (!email || !password) return setMsg("Enter your email and password.");
+  if (mode === "signup" && !ownerName.trim()) return setMsg("Enter a display name.");
+  setBusy(true);
+  try {
+    let data;
+    if (mode === "signup") data = await register(ownerName.trim(), email, password);
+    else data = await login(email, password);
 
+    refreshUser();
+
+    const role = data?.user?.role || JSON.parse(localStorage.getItem("kiritopaws_user") || "{}").role;
+    router.push(role === "Admin" ? "/admin" : "/");
+  } catch (err) {
+    setMsg(err.message || "Something went wrong.");
+  } finally {
+    setBusy(false);
+  }
+}
   const box = "w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-3 bg-purple-50 outline-none focus:border-purple-400";
 
   return (
