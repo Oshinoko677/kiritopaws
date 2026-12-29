@@ -19,6 +19,7 @@ export default function NewPet() {
   const [formData, setFormData] = useState({
     name: "",
     type: "",
+    breed: "",
     age: "",
     gender: "",
     location: "",
@@ -109,6 +110,7 @@ export default function NewPet() {
     const petData = {
       name: formData.name.trim(),
       type: formData.type,
+      breed: formData.breed.trim() || null,
       age: formData.age.trim() || null,
       gender: formData.gender || null,
       location: formData.location.trim(),
@@ -233,6 +235,20 @@ export default function NewPet() {
             <option value="Other">Other</option>
           </select>
           {fieldError("type")}
+        </div>
+
+        <div>
+          <label htmlFor="pet-breed" className={labelClass}>
+            Breed
+          </label>
+          <input
+            id="pet-breed"
+            name="breed"
+            value={formData.breed}
+            onChange={handleChange}
+            className={inputClass}
+            placeholder="e.g. Labrador"
+          />
         </div>
 
         {/* Age */}

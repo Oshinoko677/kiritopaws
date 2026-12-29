@@ -99,6 +99,11 @@ export default function MyAdoptionRequests() {
               <div className="border-t border-slate-100 p-5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Application message</p>
                 <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{request.message}</p>
+                {request.status === "Approved" && (
+                  <Link href={`/adopt/${request.petId}`} className="mt-3 inline-block text-sm font-semibold text-purple-700 underline">
+                    See owner contact
+                  </Link>
+                )}
               </div>
             </article>
           ))}
