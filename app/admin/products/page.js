@@ -1,4 +1,5 @@
 "use client";
+import PhotoInput from "../../components/PhotoInput";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
@@ -42,6 +43,8 @@ export default function AdminProducts() {
       setMsg(e.message);
     }
   }
+
+  const [uploading, setUploading] = useState(false);
 
   function setField(k) {
     return (e) => setForm({ ...form, [k]: e.target.value });
@@ -148,10 +151,13 @@ export default function AdminProducts() {
           <input className={box} placeholder="Stock" inputMode="numeric" value={form.stock} onChange={setNumberField("stock")} />
           <input className={box} placeholder="Rating (0-5)" inputMode="decimal" value={form.rating} onChange={setNumberField("rating")} />
           <input className={box + " md:col-span-2"} placeholder="Image URL" value={form.imageUrl} onChange={setField("imageUrl")} />
+          <div className="md:col-span-2">
+            <PhotoInput onBusy={setUploading} onUpload={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
+          </div>
           <textarea className={box + " md:col-span-2"} placeholder="Description" rows={2} value={form.description} onChange={setField("description")} />
         </div>
         <div className="flex gap-2 mt-2">
-          <button onClick={save} disabled={busy} className="bg-purple-700 text-white px-5 py-2 rounded-full font-medium disabled:opacity-60">
+          <button onClick={save} disabled={busy || uploading} className="bg-purple-700 text-white px-5 py-2 rounded-full font-medium disabled:opacity-60">
             {busy ? "Saving..." : editingId ? "Update" : "Create"}
           </button>
           {editingId && (

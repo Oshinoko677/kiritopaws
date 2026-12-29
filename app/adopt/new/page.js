@@ -1,6 +1,7 @@
 
 "use client";
 
+import PhotoInput from "../../components/PhotoInput";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -91,6 +92,8 @@ export default function NewPet() {
       }));
     }
   }
+
+  const [uploading, setUploading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -358,6 +361,15 @@ export default function NewPet() {
             placeholder="https://example.com/pet.jpg"
           />
           {fieldError("imageUrl")}
+          <div className="mt-3">
+            <PhotoInput
+              onBusy={setUploading}
+              onUpload={(url) => {
+                setFormData((prev) => ({ ...prev, imageUrl: url }));
+                setFieldErrors((prev) => ({ ...prev, imageUrl: "" }));
+              }}
+            />
+          </div>
         </div>
 
         {/* Story */}
@@ -422,7 +434,7 @@ export default function NewPet() {
         {/* Submit */}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || uploading}
           className="w-full bg-purple-700 hover:bg-purple-800 text-white py-3 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Posting Pet..." : "Post Pet"}
