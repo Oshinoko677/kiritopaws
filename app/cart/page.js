@@ -1,10 +1,21 @@
 "use client";
 import Link from "next/link";
 import SafeImage from "../components/SafeImage";
+import { useState } from "react";
 import { useApp } from "../providers";
 
 export default function Cart() {
   const { cartItems, cartTotal, setQty, removeFromCart } = useApp();
+  const [msg, setMsg] = useState("");
+
+  async function changeQty(id, qty) {
+    setMsg("");
+    try {
+      await setQty(id, qty);
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
 
   if (!cartItems || cartItems.length === 0) {
     return (
@@ -21,6 +32,7 @@ export default function Cart() {
   return (
     <main className="max-w-3xl mx-auto px-4 mt-4">
       <h1 className="text-2xl font-bold text-black">Your cart</h1>
+      {msg && <p role="alert" className="mt-2 text-sm text-red-600">{msg}</p>}
       <div className="mt-3 bg-white rounded-2xl divide-y divide-purple-100">
         {cartItems.map((i) => (
           <div key={i.productId} className="p-3 flex gap-3 items-center">
@@ -30,9 +42,9 @@ export default function Cart() {
               <p className="text-purple-700 font-bold">Rs. {i.price}</p>
               <div className="mt-1 flex items-center gap-3">
                 <div className="flex items-center bg-purple-50 rounded-full">
-                  <button onClick={() => setQty(i.productId, i.qty - 1)} className="w-8 h-8 text-purple-900">−</button>
+                  <button onClick={() => changeQty(i.productId, i.qty - 1)} className="w-8 h-8 text-purple-900">−</button>
                   <span className="w-7 text-center text-black text-sm">{i.qty}</span>
-                  <button onClick={() => setQty(i.productId, i.qty + 1)} className="w-8 h-8 text-purple-900">+</button>
+                  <button onClick={() => changeQty(i.productId, i.qty + 1)} className="w-8 h-8 text-purple-900">+</button>
                 </div>
                 <button onClick={() => removeFromCart(i.productId)} className="text-sm text-gray-500 underline">Remove</button>
               </div>

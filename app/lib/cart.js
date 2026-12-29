@@ -14,19 +14,30 @@ function save(items) {
   };
 }
 
+async function checkStock(productId, qty) {
+  const p = await fetchProductById(productId);
+  if (!p) throw new Error("This product is no longer available.");
+  if (qty > p.stock) throw new Error(`Only ${p.stock} of ${p.name} in stock.`);
+  return p;
+}
+
 export const getCart = async () => save(read());
 export async function addToCart(productId, qty = 1) {
   const items = read();
   const found = items.find((i) => i.productId === productId);
+  const p = await checkStock(productId, (found?.qty || 0) + qty);
   if (found) found.qty += qty;
   else {
-    const p = await fetchProductById(productId);
     items.push({ productId, name: p.name, price: p.price, imageUrl: p.imageUrl, qty });
   }
   return save(items);
 }
-export const updateCartItem = async (productId, qty) =>
-  save(read().map((i) => (i.productId === productId ? { ...i, qty } : i)));
+export async function updateCartItem(productId, qty) {
+  const current = read().find((i) => i.productId === productId);
+  // Lowering a quantity is always allowed
+  if (current && qty > current.qty) await checkStock(productId, qty);
+  return save(read().map((i) => (i.productId === productId ? { ...i, qty } : i)));
+}
 export const removeCartItem = async (productId) => save(read().filter((i) => i.productId !== productId));
 export const clearCart = async () => save([]);
 
