@@ -11,7 +11,9 @@ export const petsApi = {
     return list(q);
   },
   getById: async (id) => {
-    const pet = await run(supabase.from("pets").select("*").eq("id", id).single());
+    if (!/^\d+$/.test(String(id))) return null;
+    const pet = await run(supabase.from("pets").select("*").eq("id", id).maybeSingle());
+    if (!pet) return null;
     // contact is only readable when logged in
     const { data } = await supabase.from("pet_contacts").select("contact").eq("pet_id", id).maybeSingle();
     return { ...toPet(pet), contact: data?.contact };

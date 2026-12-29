@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import AddToCart from "../../components/AddToCart";
 import ProductCard from "../../components/ProductCard";
 import SafeImage from "../../components/SafeImage";
@@ -10,13 +11,7 @@ export default async function ProductDetail({ params }) {
   const { id } = await params;
   const product = await fetchProductById(id);
 
-  if (!product) {
-    return (
-      <main className="max-w-3xl mx-auto px-4 mt-8 text-black">
-        Product not found. <Link href="/products" className="text-purple-700 underline">Back to shop</Link>
-      </main>
-    );
-  }
+  if (!product) notFound();
 
   let related = await fetchAllProducts();
   related = related

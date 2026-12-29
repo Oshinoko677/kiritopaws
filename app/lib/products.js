@@ -8,6 +8,7 @@ export async function fetchAllProducts() {
 }
 
 export async function fetchProductById(id) {
+  if (!/^\d+$/.test(String(id))) return null;
   const data = await run(supabase.from("products").select("*").eq("id", id).maybeSingle());
   return data ? toProduct(data) : null;
 }

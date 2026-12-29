@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import { petsApi } from "../../lib/pets";
 import { useApp } from "../../providers";
@@ -51,11 +51,13 @@ export default function PetDetails() {
     );
   }
 
-  if (error || !pet) {
+  if (!error && !pet) notFound();
+
+  if (error) {
     return (
       <main className="max-w-5xl mx-auto px-4 py-10">
         <p className="text-red-500">
-          {error || "Pet not found."}
+          {error}
         </p>
         <Link href="/adopt" className="text-purple-700 mt-4 inline-block">
           ← Back to adoption

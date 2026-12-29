@@ -12,7 +12,7 @@ async function fetchProducts() {
     const all = await fetchAllProducts();
     return all.sort((a, b) => b.sold - a.sold).slice(0, 8);
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -21,7 +21,7 @@ async function fetchPets() {
     const pets = await petsApi.getAll(false);
     return pets.slice(0, 4);
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -105,7 +105,9 @@ export default async function Home() {
           ))}
         </div>
         {list.length === 0 && (
-          <p className="text-gray-500 text-sm">No products yet.</p>
+          <p className="text-gray-500 text-sm">
+            {products ? "No products yet." : "Products couldn't be loaded. Please refresh in a moment."}
+          </p>
         )}
       </section>
 
@@ -118,7 +120,9 @@ export default async function Home() {
             See all
           </Link>
         </div>
-        {petList.length === 0 ? (
+        {!pets ? (
+          <p className="text-gray-500 text-sm">Pets couldn&apos;t be loaded. Please refresh in a moment.</p>
+        ) : petList.length === 0 ? (
           <p className="text-gray-500 text-sm">
             No pets posted yet.{" "}
             <Link href="/adopt/new" className="text-purple-700 underline">
