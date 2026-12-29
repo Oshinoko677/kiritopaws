@@ -120,3 +120,22 @@ begin
     'totalRevenue', (select coalesce(sum(total),0) from orders where status <> 'Cancelled'),
     'recentOrders', (select coalesce(json_agg(x),'[]') from (select id, full_name "fullName", total, status from orders order by created_at desc limit 5) x));
 end $$;
+
+-- Data API access
+-- Row Level Security still controls which rows users can access.
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON products, pets TO anon, authenticated;
+
+GRANT SELECT ON profiles, pet_contacts, orders,
+order_items, adoption_requests TO authenticated;
+
+GRANT INSERT, UPDATE, DELETE ON products TO authenticated;
+
+GRANT UPDATE, DELETE ON pets TO authenticated;
+
+GRANT INSERT, UPDATE ON pet_contacts TO authenticated;
+
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public
+TO anon, authenticated;
