@@ -19,7 +19,7 @@ export default function NotificationBell() {
 
   if (!user) return null;
   return (
-    <Link href="/notifications" aria-label={`Notifications, ${unread} unread`} className="relative bg-purple-100 text-purple-900 rounded-full p-2">
+    <Link href="/notifications" aria-label={`Notifications, ${unread} unread`} className="relative inline-flex bg-purple-100 text-purple-900 rounded-full p-2">
       <Bell size={20} />
       {unread > 0 && (
         <span className="absolute -top-1 -right-1 bg-purple-700 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
