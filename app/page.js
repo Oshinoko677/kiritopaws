@@ -2,15 +2,14 @@ import Link from "next/link";
 import { CATEGORIES } from "./lib/constants";
 import ProductCard from "./components/ProductCard";
 import PetCard from "./components/PetCard";
-import { fetchAllProducts } from "./lib/products";
+import { fetchPopularProducts } from "./lib/products";
 import { petsApi } from "./lib/pets";
 
 export const dynamic = "force-dynamic";
 
 async function fetchProducts() {
   try {
-    const all = await fetchAllProducts();
-    return all.sort((a, b) => b.sold - a.sold).slice(0, 8);
+    return await fetchPopularProducts(8);
   } catch {
     return null;
   }
@@ -18,8 +17,7 @@ async function fetchProducts() {
 
 async function fetchPets() {
   try {
-    const pets = await petsApi.getAll(false);
-    return pets.slice(0, 4);
+    return (await petsApi.search({ size: 4 })).pets;
   } catch {
     return null;
   }
@@ -39,7 +37,7 @@ export default async function Home() {
           {CATEGORIES.map((c) => (
             <Link
               key={c}
-              href={"/products?category=" + c}
+              href={"/products?category=" + encodeURIComponent(c)}
               className="block py-1.5 text-sm text-black hover:text-purple-700"
             >
               {c}
@@ -81,7 +79,7 @@ export default async function Home() {
         {CATEGORIES.map((c) => (
           <Link
             key={c}
-            href={"/products?category=" + c}
+            href={"/products?category=" + encodeURIComponent(c)}
             className="bg-white text-purple-900 rounded-full px-4 py-1.5 text-sm whitespace-nowrap"
           >
             {c}

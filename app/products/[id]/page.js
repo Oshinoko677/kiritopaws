@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import AddToCart from "../../components/AddToCart";
 import ProductCard from "../../components/ProductCard";
 import SafeImage from "../../components/SafeImage";
-import { fetchAllProducts, fetchProductById } from "../../lib/products";
+import { fetchProductById, fetchRelatedProducts } from "../../lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +13,7 @@ export default async function ProductDetail({ params }) {
 
   if (!product) notFound();
 
-  let related = await fetchAllProducts();
-  related = related
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
+  const related = await fetchRelatedProducts(product);
 
   const price = Number(product.price);
   const oldPrice = Number(product.old_price || 0);

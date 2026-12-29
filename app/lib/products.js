@@ -1,10 +1,27 @@
-import { supabase, run } from "./supabase";
+import { supabase, run, runPage } from "./supabase";
+import { PAGE_SIZE, anyColumnFilter, likePattern, pageRange } from "./paging.mjs";
 
 const toProduct = (p) => ({ ...p, price: Number(p.price), rating: Number(p.rating), imageUrl: p.image_url, image: p.image_url });
 const toRow = ({ imageUrl, ...rest }) => ({ ...rest, image_url: imageUrl || null });
 
-export async function fetchAllProducts() {
-  return (await run(supabase.from("products").select("*").order("id"))).map(toProduct);
+// One page of products, filtered in the database
+export async function searchProducts({ q = "", category = "", page = 1, size = PAGE_SIZE } = {}) {
+  let query = supabase.from("products").select("*", { count: "exact" });
+  if (category) query = query.ilike("category", likePattern(category).slice(1, -1));
+  if (q) query = query.or(anyColumnFilter(["name", "category", "description"], q));
+  const { rows, total } = await runPage(query.order("id").range(...pageRange(page, size)));
+  return { products: rows.map(toProduct), total };
+}
+
+export async function fetchPopularProducts(limit) {
+  const query = supabase.from("products").select("*").order("sold", { ascending: false, nullsFirst: false }).order("id").limit(limit);
+  return (await run(query)).map(toProduct);
+}
+
+export async function fetchRelatedProducts(product, limit = 4) {
+  if (!product.category) return [];
+  const query = supabase.from("products").select("*").eq("category", product.category).neq("id", product.id).order("id").limit(limit);
+  return (await run(query)).map(toProduct);
 }
 
 export async function fetchProductById(id) {

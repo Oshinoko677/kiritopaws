@@ -3,8 +3,10 @@ import PhotoInput from "../../components/PhotoInput";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
-import { fetchAllProducts, createProduct, updateProduct, deleteProduct } from "../../lib/products";
+import { searchProducts, createProduct, updateProduct, deleteProduct } from "../../lib/products";
 import { CATEGORIES } from "../../lib/constants";
+import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
+import Pagination from "../../components/Pagination";
 
 const EMPTY = {
   name: "",
@@ -20,6 +22,10 @@ export default function AdminProducts() {
   const { user, authReady } = useApp();
   const router = useRouter();
   const [products, setProducts] = useState(null);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [reload, setReload] = useState(0);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [msg, setMsg] = useState("");
@@ -32,17 +38,24 @@ export default function AdminProducts() {
   }, [authReady, user, router]);
 
   useEffect(() => {
-    if (user?.role === "Admin") load();
-  }, [user]);
-
-  async function load() {
-    try {
-      setProducts(await fetchAllProducts());
-    } catch (e) {
-      setProducts([]);
-      setMsg(e.message);
-    }
-  }
+    if (user?.role !== "Admin") return;
+    let active = true;
+    searchProducts({ q: search.trim(), page, size: ADMIN_PAGE_SIZE })
+      .then((data) => {
+        if (!active) return;
+        setProducts(data.products);
+        setTotal(data.total);
+      })
+      .catch((e) => {
+        if (!active) return;
+        setProducts([]);
+        setTotal(0);
+        setMsg(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, search, page, reload]);
 
   const [uploading, setUploading] = useState(false);
 
@@ -101,7 +114,7 @@ export default function AdminProducts() {
       };
       if (editingId) await updateProduct(editingId, payload);
       else await createProduct(payload);
-      await load();
+      setReload((n) => n + 1);
       resetForm();
     } catch (e) {
       setMsg(e.message);
@@ -115,7 +128,8 @@ export default function AdminProducts() {
     setMsg("");
     try {
       await deleteProduct(id);
-      await load();
+      if (products.length === 1 && page > 1) setPage(page - 1);
+      else setReload((n) => n + 1);
     } catch (e) {
       setMsg(e.message);
     }
@@ -168,6 +182,13 @@ export default function AdminProducts() {
         </div>
       </div>
 
+      <input
+        className="mb-4 w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-purple-500"
+        placeholder="Search name, category or description"
+        aria-label="Search products"
+        value={search}
+        onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+      />
       {products === null && <p className="text-gray-500">Loading...</p>}
       {products && products.length === 0 && <p className="text-gray-500">No products.</p>}
 
@@ -204,6 +225,7 @@ export default function AdminProducts() {
           </div>
         </section>
       )}
+      <Pagination page={page} total={total} size={ADMIN_PAGE_SIZE} onPage={setPage} />
     </div>
   );
 }
