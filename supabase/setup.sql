@@ -98,12 +98,24 @@ declare o orders%rowtype; begin
   select * into o from orders where id = p_id for update;
   if not found then raise exception 'Order not found'; end if;
   if not is_admin() and not coalesce(o.user_id = auth.uid() and p_status = 'Cancelled' and o.status in ('Pending','Confirmed','Processing'), false) then raise exception 'Not allowed'; end if;
+  if coalesce(p_status, '') not in ('Pending','Confirmed','Processing','Paid','Shipped','Delivered','Cancelled') then raise exception 'Invalid status'; end if;
   if o.status = 'Cancelled' then raise exception 'Order is already cancelled'; end if;
   if p_status = 'Cancelled' then
     update products pr set stock = pr.stock + i.qty, sold = greatest(pr.sold - i.qty, 0) from (select product_id, sum(qty) qty from order_items where order_id = p_id group by product_id) i where pr.id = i.product_id;
   end if;
   update orders set status = p_status where id = p_id;
 end $$;
+
+-- Only admins can change adoption status or ownership of a listing
+create or replace function protect_pet() returns trigger language plpgsql set search_path = public as $$
+begin
+  if auth.uid() is not null and not is_admin() and (new.adopted is distinct from old.adopted or new.owner_id is distinct from old.owner_id or new.owner_name is distinct from old.owner_name) then
+    raise exception 'Only an admin can change this';
+  end if;
+  return new;
+end $$;
+drop trigger if exists kp_protect_pet on pets;
+create trigger kp_protect_pet before update on pets for each row execute function protect_pet();
 
 create or replace function set_user_role(p_id uuid, p_role text) returns void language plpgsql security definer set search_path = public as $$
 begin

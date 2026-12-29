@@ -5,9 +5,15 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { petsApi } from "../../lib/pets";
+import { useApp } from "../../providers";
 
 export default function NewPet() {
   const router = useRouter();
+  const { user, authReady } = useApp();
+
+  useEffect(() => {
+    if (authReady && !user) router.push("/login");
+  }, [authReady, user, router]);
   const formRef = useRef(null);
   const redirectTimer = useRef(null);
 

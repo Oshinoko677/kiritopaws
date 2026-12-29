@@ -14,7 +14,8 @@ export default function Login() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
-async function submit() {
+async function submit(e) {
+  e.preventDefault();
   setMsg("");
   if (!email || !password) return setMsg("Enter your email and password.");
   if (mode === "signup" && !ownerName.trim()) return setMsg("Enter a display name.");
@@ -42,6 +43,7 @@ async function submit() {
         <h1 className="text-xl font-bold text-black mb-4">
           {mode === "login" ? "Login" : "Create your account"}
         </h1>
+        <form onSubmit={submit}>
         {mode === "signup" && (
           <input
             className={box}
@@ -50,7 +52,7 @@ async function submit() {
             onChange={(e) => setOwnerName(e.target.value)}
           />
         )}
-        <input className={box} placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className={box} type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input
           className={box}
           type="password"
@@ -59,12 +61,13 @@ async function submit() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <button
-          onClick={submit}
+          type="submit"
           disabled={busy}
           className="w-full bg-purple-700 text-white py-2.5 rounded-full font-medium disabled:opacity-60"
         >
           {busy ? "Please wait..." : mode === "login" ? "Login" : "Sign up"}
         </button>
+        </form>
         {msg && <p className="mt-3 text-sm text-black">{msg}</p>}
         <p
           className="mt-4 text-sm text-purple-700 cursor-pointer"
