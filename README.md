@@ -1,6 +1,27 @@
 # KiritoPaws
 
-Pet supply shop and pet adoption board built with Next.js and Supabase.
+A pet supply shop and pet adoption board, built with Next.js and Supabase. Customers shop with cash on delivery, people list pets for adoption, and admins manage products, orders and adoption requests.
+
+**Live demo:** LIVE_DEMO_URL
+
+## Screenshots
+
+Taken with sample data.
+
+| Home | Shop |
+| --- | --- |
+| ![Home page](docs/screenshots/home.jpg) | ![Shop page](docs/screenshots/shop.jpg) |
+| **Adopt** | **Admin dashboard** |
+| ![Adoption page](docs/screenshots/adopt.jpg) | ![Admin dashboard](docs/screenshots/admin.jpg) |
+
+## Features
+
+- Product search by name, category and description, with category filters and pages
+- Pet listings filtered by type and location
+- Cart, checkout, stock tracking and order cancellation
+- Adoption requests, with the owner's contact shown only after approval
+- In-app notifications for new orders and adoption decisions
+- Photo uploads, resized in the browser and cleaned up when replaced or removed
 
 ## Setup
 
@@ -16,3 +37,15 @@ Pet supply shop and pet adoption board built with Next.js and Supabase.
        update profiles set role = 'Admin' where email = 'you@example.com';
 
 5. `npm run dev`, then open http://localhost:3000. Add products from the admin pages.
+
+## Checks
+
+    npm run lint
+    npm test
+    npm run build
+
+The tests load `supabase/setup.sql` into an in-process Postgres, so they need no Supabase project. GitHub Actions runs all three on pull requests and on pushes to `main`.
+
+## Unused images
+
+`npm run check-images` lists the files in `public/images` that no product or pet uses. Add `-- --delete` to remove them.
