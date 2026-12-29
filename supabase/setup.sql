@@ -135,6 +135,8 @@ begin
   return json_build_object(
     'totalUsers', (select count(*) from profiles), 'totalProducts', (select count(*) from products), 'totalOrders', (select count(*) from orders),
     'pendingOrders', (select count(*) from orders where status = 'Pending'),
+    'availablePets', (select count(*) from pets where not adopted), 'adoptedPets', (select count(*) from pets where adopted),
+    'pendingRequests', (select count(*) from adoption_requests where status = 'Pending'),
     'totalRevenue', (select coalesce(sum(total),0) from orders where status <> 'Cancelled'),
     'recentOrders', (select coalesce(json_agg(x),'[]') from (select id, full_name "fullName", total, status from orders order by created_at desc limit 5) x));
 end $$;
