@@ -160,3 +160,12 @@ on conflict (id) do update set public = excluded.public, file_size_limit = exclu
 drop policy if exists kp_photo_insert on storage.objects;
 create policy kp_photo_insert on storage.objects for insert to authenticated
   with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Old photos are removed when replaced or when their listing goes.
+-- Users can reach only their own folder; admins can reach all of them.
+drop policy if exists kp_photo_select on storage.objects;
+create policy kp_photo_select on storage.objects for select to authenticated
+  using (bucket_id = 'photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+drop policy if exists kp_photo_delete on storage.objects;
+create policy kp_photo_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));

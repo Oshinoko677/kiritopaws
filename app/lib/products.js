@@ -1,5 +1,6 @@
 import { supabase, run, runPage } from "./supabase";
 import { PAGE_SIZE, anyColumnFilter, likePattern, pageRange } from "./paging.mjs";
+import { currentPhoto, removeUnusedPhoto } from "./photos";
 
 const toProduct = (p) => ({ ...p, price: Number(p.price), rating: Number(p.rating), imageUrl: p.image_url, image: p.image_url });
 const toRow = ({ imageUrl, ...rest }) => ({ ...rest, image_url: imageUrl || null });
@@ -31,5 +32,15 @@ export async function fetchProductById(id) {
 }
 
 export const createProduct = (d) => run(supabase.from("products").insert(toRow(d)).select().single());
-export const updateProduct = (id, d) => run(supabase.from("products").update(toRow(d)).eq("id", id).select().single());
-export const deleteProduct = (id) => run(supabase.from("products").delete().eq("id", id).select().single());
+export async function updateProduct(id, d) {
+  const before = await currentPhoto("products", id);
+  const row = await run(supabase.from("products").update(toRow(d)).eq("id", id).select().single());
+  if (before !== row.image_url) await removeUnusedPhoto(before);
+  return row;
+}
+
+export async function deleteProduct(id) {
+  const row = await run(supabase.from("products").delete().eq("id", id).select().single());
+  await removeUnusedPhoto(row.image_url);
+  return row;
+}

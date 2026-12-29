@@ -1,5 +1,6 @@
 import { supabase, run, runPage } from "./supabase";
 import { PAGE_SIZE, anyColumnFilter, likePattern, pageRange } from "./paging.mjs";
+import { currentPhoto, removeUnusedPhoto } from "./photos";
 
 const toPet = (p) => ({ ...p, imageUrl: p.image_url, ownerName: p.owner_name, ownerId: p.owner_id });
 // One page, newest first. The id breaks ties so pages never overlap.
@@ -36,9 +37,15 @@ export const petsApi = {
   create: ({ imageUrl, contact, ...pet }) =>
     run(supabase.rpc("create_pet", { p_pet: { ...pet, image_url: imageUrl }, p_contact: contact })),
   update: async (id, { imageUrl, contact, ...pet }) => {
+    const before = imageUrl !== undefined ? await currentPhoto("pets", id) : undefined;
     const row = await run(supabase.from("pets").update({ ...pet, ...(imageUrl !== undefined && { image_url: imageUrl }) }).eq("id", id).select().single());
     if (contact !== undefined) await run(supabase.from("pet_contacts").upsert({ pet_id: row.id, contact }));
+    if (before && before !== row.image_url) await removeUnusedPhoto(before);
     return row;
   },
-  delete: (id) => run(supabase.from("pets").delete().eq("id", id).select().single()),
+  delete: async (id) => {
+    const row = await run(supabase.from("pets").delete().eq("id", id).select().single());
+    await removeUnusedPhoto(row.image_url);
+    return row;
+  },
 };
