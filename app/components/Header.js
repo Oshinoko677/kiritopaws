@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "../providers";
+import NotificationBell from "./NotificationBell";
 import { logout as apiLogout } from "../lib/auth";
 import { isActiveTab } from "../lib/nav.mjs";
 
@@ -59,6 +60,7 @@ export default function Header() {
           />
         </form>
         <div className="ml-auto md:ml-0 flex items-center gap-2">
+          <NotificationBell />
           <Link href="/cart" className="relative bg-purple-100 text-purple-900 rounded-full px-3 py-2 text-sm">
             🛒 Cart
             {cartCount > 0 && (
