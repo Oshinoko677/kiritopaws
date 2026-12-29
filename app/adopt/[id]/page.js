@@ -151,7 +151,7 @@ export default function PetDetails() {
             </Link>
           )}
 
-          {!pet.adopted && user?.role !== "Admin" && (
+          {!pet.adopted && !isOwner && user?.role !== "Admin" && (
             <div className="mt-8">
               <button
                 type="button"
@@ -160,16 +160,18 @@ export default function PetDetails() {
               >
                 Adopt / Express Interest
               </button>
-
-              {pet.contact && (
-                <p className="mt-3 text-sm text-slate-600">
-                  Owner contact:{" "}
-                  {contactHref ? (
-                    <a href={contactHref} className="text-purple-700 underline">{pet.contact}</a>
-                  ) : pet.contact}
-                </p>
-              )}
             </div>
+          )}
+
+          {pet.contact ? (
+            <p className="mt-4 text-sm text-slate-600">
+              Owner contact:{" "}
+              <a href={contactHref} className="text-purple-700 underline">{pet.contact}</a>
+            </p>
+          ) : (
+            <p className="mt-4 text-sm text-slate-600">
+              The owner’s contact is shown after your adoption request is approved.
+            </p>
           )}
 
           {notice && (
