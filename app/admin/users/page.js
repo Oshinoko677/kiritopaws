@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
-import { apiFetch } from "../../lib/api";
+import { apiFetch, fetchUsersPage } from "../../lib/api";
+import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
+import Pagination from "../../components/Pagination";
 
 const ROLES = ["Customer", "Admin"];
 
@@ -11,6 +13,8 @@ export default function AdminUsers() {
   const router = useRouter();
   const [users, setUsers] = useState(null);
   const [msg, setMsg] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     if (!authReady) return;
@@ -20,10 +24,22 @@ export default function AdminUsers() {
 
   useEffect(() => {
     if (!user || user.role !== "Admin") return;
-    apiFetch("/auth/users")
-      .then((data) => setUsers(data))
-      .catch((e) => { setUsers([]); setMsg(e.message); });
-  }, [user]);
+    let active = true;
+    fetchUsersPage(page)
+      .then((data) => {
+        if (!active) return;
+        setUsers(data.users);
+        setTotal(data.total);
+      })
+      .catch((e) => {
+        if (!active) return;
+        setUsers([]);
+        setMsg(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, page]);
 
   async function changeRole(id, role) {
     setMsg("");
@@ -84,6 +100,7 @@ export default function AdminUsers() {
           </div>
         </section>
       )}
+      <Pagination page={page} total={total} size={ADMIN_PAGE_SIZE} onPage={setPage} />
     </div>
   );
 }
