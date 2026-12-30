@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "../providers";
 import { checkout } from "../lib/cart";
+import { isValidPhone } from "../lib/phone.mjs";
 
 export default function Checkout() {
   const { user, authReady, cartItems, cartTotal, refreshCart } = useApp();
@@ -38,6 +39,10 @@ export default function Checkout() {
       setMsg("Please fill in your name, phone and address.");
       return;
     }
+    if (!isValidPhone(f.phone)) {
+      setMsg("Enter a valid phone number.");
+      return;
+    }
     setBusy(true);
     setMsg("");
     try {
@@ -59,9 +64,9 @@ export default function Checkout() {
     <main className="max-w-4xl mx-auto px-4 mt-4 grid md:grid-cols-2 gap-4">
       <section className="bg-white rounded-2xl p-5">
         <h1 className="text-xl font-bold text-black mb-4">Delivery details</h1>
-        <input className={box} placeholder="Full name" value={f.name} onChange={set("name")} />
-        <input className={box} placeholder="Phone number" value={f.phone} onChange={set("phone")} />
-        <textarea className={box} rows={3} placeholder="Delivery address" value={f.address} onChange={set("address")} />
+        <input className={box} placeholder="Full name" maxLength={100} value={f.name} onChange={set("name")} />
+        <input className={box} placeholder="Phone number" type="tel" maxLength={20} value={f.phone} onChange={set("phone")} />
+        <textarea className={box} rows={3} placeholder="Delivery address" maxLength={500} value={f.address} onChange={set("address")} />
         <p className="text-sm text-gray-500 mb-3">Payment: cash on delivery</p>
         <button
           onClick={placeOrder}
