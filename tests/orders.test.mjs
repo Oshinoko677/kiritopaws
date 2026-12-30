@@ -45,13 +45,34 @@ test("a shipped order can no longer be cancelled by the buyer", async () => {
   await assert.rejects(setStatus(buyer, id, "Cancelled"), /Not allowed/);
 });
 
+test("delivery details are checked by the database", async () => {
+  const bad = (name, phone, address) =>
+    as(buyer, "select place_order($1, $2, $3, $4::jsonb)", [name, phone, address, JSON.stringify([{ id: product, qty: 1 }])]);
+  await assert.rejects(bad("  ", "9800000000", "Patan"), /Enter your name/);
+  for (const phone of ["", "abc", "12345", "-------"]) await assert.rejects(bad("Sita", phone, "Patan"), /valid phone/);
+  await assert.rejects(bad("Sita", "9800000000", null), /delivery address/);
+  assert.deepEqual(await stock(), { stock: 6, sold: 4 });
+});
+
+test("customers hear about updates and admins about cancellations", async () => {
+  const [{ id }] = await order(buyer, 1);
+  await setStatus(admin, id, "Shipped");
+  await setStatus(admin, id, "Shipped");
+  const mine = await as(buyer, "select message from notifications where message like $1", [`%#${id} is now%`]);
+  assert.deepEqual(mine.map((n) => n.message), [`Your order #${id} is now shipped.`]);
+  const [{ id: second }] = await order(buyer, 1);
+  await setStatus(buyer, second, "Cancelled");
+  const theirs = await as(admin, "select message from notifications where message like '%cancelled by the customer%'");
+  assert.ok(theirs.some((n) => n.message.includes(`#${second} `)));
+});
+
 test("people see only their own orders and notifications", async () => {
   assert.equal((await as(other, "select * from orders")).length, 0);
   assert.equal((await as(other, "select * from notifications")).length, 0);
   const mine = await as(buyer, "select message from notifications order by id");
   assert.match(mine[0].message, /We received your order/);
   const theirs = await as(admin, "select message from notifications");
-  assert.ok(theirs.length > 0 && theirs.every((n) => /^New order #/.test(n.message)));
+  assert.ok(theirs.length > 0 && theirs.every((n) => /^(New order|Order) #/.test(n.message)));
 });
 
 test("notifications cannot be forged or rewritten", async () => {
