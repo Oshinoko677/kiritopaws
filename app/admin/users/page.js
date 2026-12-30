@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
-import { apiFetch, fetchUsersPage } from "../../lib/api";
+import { fetchUsersPage, setUserRole } from "../../lib/users";
 import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
 import Pagination from "../../components/Pagination";
 
@@ -44,10 +44,7 @@ export default function AdminUsers() {
   async function changeRole(id, role) {
     setMsg("");
     try {
-      await apiFetch(`/auth/users/${id}/role`, {
-        method: "PUT",
-        body: JSON.stringify({ role }),
-      });
+      await setUserRole(id, role);
       setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, role } : u)));
     } catch (e) {
       setMsg(e.message);

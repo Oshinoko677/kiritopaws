@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
-import { apiFetch, fetchOrdersPage } from "../../lib/api";
+import { fetchOrdersPage, setOrderStatus } from "../../lib/orders";
 import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
 import Pagination from "../../components/Pagination";
 
@@ -44,10 +44,7 @@ export default function AdminOrders() {
   async function updateStatus(id, status) {
     setMsg("");
     try {
-      const updated = await apiFetch(`/orders/${id}/status`, {
-        method: "PUT",
-        body: JSON.stringify({ status }),
-      });
+      const updated = await setOrderStatus(id, status);
       setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
     } catch (e) {
       setMsg(e.message);
