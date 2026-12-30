@@ -1,13 +1,15 @@
 "use client";
 
 import SafeImage from "../../components/SafeImage";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
 import {
-  getAllAdoptionRequests,
+  getAdoptionRequestsPage,
   updateAdoptionRequestStatus,
 } from "../../lib/adoptionRequests";
+import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
+import Pagination from "../../components/Pagination";
 
 const statusStyles = {
   Pending: "bg-amber-100 text-amber-700",
@@ -22,6 +24,9 @@ export default function AdoptionRequests() {
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (!authReady) return;
@@ -29,47 +34,34 @@ export default function AdoptionRequests() {
     if (user.role !== "Admin") return router.push("/");
   }, [authReady, user, router]);
 
-  async function loadRequests() {
-    try {
-      setError("");
-      setRequests(await getAllAdoptionRequests());
-    } catch (err) {
-      setRequests([]);
-      setError(err.message || "Unable to load adoption requests.");
-    }
-  }
-
   useEffect(() => {
     if (user?.role !== "Admin") return;
     let active = true;
-    getAllAdoptionRequests()
+    getAdoptionRequestsPage({ status: filter, page })
       .then((data) => {
-        if (active) setRequests(data);
+        if (!active) return;
+        // Reviewing the last pending request on a page can leave it empty
+        if (!data.requests.length && page > 1) return setPage(page - 1);
+        setRequests(data.requests);
+        setTotal(data.total);
       })
       .catch((err) => {
-        if (active) {
-          setRequests([]);
-          setError(err.message || "Unable to load adoption requests.");
-        }
+        if (!active) return;
+        setRequests([]);
+        setError(err.message || "Unable to load adoption requests.");
       });
     return () => {
       active = false;
     };
-  }, [user]);
-
-  const filteredRequests = useMemo(
-    () => (requests || []).filter((request) => !filter || request.status === filter),
-    [requests, filter]
-  );
+  }, [user, filter, page, reload]);
 
   async function updateStatus(id, status) {
     setUpdatingId(id);
     setError("");
     try {
-      const updated = await updateAdoptionRequestStatus(id, status);
-      setRequests((current) =>
-        (current || []).map((request) => (request.id === id ? updated : request))
-      );
+      await updateAdoptionRequestStatus(id, status);
+      // Approving also rejects the other requests for that pet, so load again
+      setReload((n) => n + 1);
     } catch (err) {
       setError(err.message || `Unable to ${status.toLowerCase()} this request.`);
     } finally {
@@ -90,7 +82,7 @@ export default function AdoptionRequests() {
         </div>
         <select
           value={filter}
-          onChange={(event) => setFilter(event.target.value)}
+          onChange={(event) => { setFilter(event.target.value); setPage(1); }}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-purple-500"
         >
           <option value="">All statuses</option>
@@ -104,11 +96,11 @@ export default function AdoptionRequests() {
         <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
       )}
       {requests === null && <p className="text-slate-500">Loading adoption requests...</p>}
-      {requests && filteredRequests.length === 0 && (
+      {requests && requests.length === 0 && (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-slate-500">No adoption requests match this filter.</p>
       )}
 
-      {filteredRequests.length > 0 && (
+      {requests?.length > 0 && (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
@@ -124,7 +116,7 @@ export default function AdoptionRequests() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredRequests.map((request) => (
+                {requests.map((request) => (
                   <tr key={request.id} className="align-top hover:bg-slate-50">
                     <td className="px-5 py-4">
                       <p className="font-semibold">#{request.id}</p>
@@ -183,6 +175,7 @@ export default function AdoptionRequests() {
           </div>
         </section>
       )}
+      <Pagination page={page} total={total} size={ADMIN_PAGE_SIZE} onPage={setPage} />
     </div>
   );
 }
