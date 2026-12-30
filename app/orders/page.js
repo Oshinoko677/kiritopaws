@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "../providers";
-import { apiFetch } from "../lib/api";
+import { cancelOrder, fetchMyOrders } from "../lib/orders";
 
 export default function Orders() {
   const { user, authReady } = useApp();
@@ -18,7 +18,7 @@ export default function Orders() {
   async function loadOrders() {
     try {
       setError("");
-      setOrders(await apiFetch("/orders/my"));
+      setOrders(await fetchMyOrders());
     } catch (err) {
       setOrders([]);
       setError(err.message || "Unable to load your orders.");
@@ -28,7 +28,7 @@ export default function Orders() {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    apiFetch("/orders/my")
+    fetchMyOrders()
       .then((data) => {
         if (active) setOrders(data);
       })
@@ -43,24 +43,18 @@ export default function Orders() {
     };
   }, [user]);
 
-  async function cancelOrder(id) {
+  async function handleCancel(id) {
     if (!window.confirm("Cancel this order? Stock will be restored.")) return;
 
     setCancelingId(id);
     setMessage("");
     setError("");
     try {
-      await apiFetch(`/orders/${id}/cancel`, { method: "PUT" });
+      await cancelOrder(id);
       setMessage("Order cancelled successfully.");
       await loadOrders();
     } catch (err) {
-      const statusMessages = {
-        401: "Please log in to cancel this order.",
-        403: "You can only cancel your own orders.",
-        404: "Order not found.",
-        409: err.message || "This order can no longer be cancelled.",
-      };
-      setError(statusMessages[err.status] || err.message || "Unable to cancel this order.");
+      setError(err.message || "Unable to cancel this order.");
     } finally {
       setCancelingId(null);
     }
@@ -120,7 +114,7 @@ export default function Orders() {
             {["Pending", "Confirmed", "Processing"].includes(o.status) && (
               <button
                 type="button"
-                onClick={() => cancelOrder(o.id)}
+                onClick={() => handleCancel(o.id)}
                 disabled={cancelingId === o.id}
                 className="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
