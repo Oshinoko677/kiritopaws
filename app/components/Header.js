@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "../providers";
+import NotificationBell from "./NotificationBell";
 import { logout as apiLogout } from "../lib/auth";
+import { isActiveTab } from "../lib/nav.mjs";
 
 export default function Header() {
   const { user, cartCount, refreshUser } = useApp();
@@ -58,6 +60,7 @@ export default function Header() {
           />
         </form>
         <div className="ml-auto md:ml-0 flex items-center gap-2">
+          <NotificationBell />
           <Link href="/cart" className="relative bg-purple-100 text-purple-900 rounded-full px-3 py-2 text-sm">
             🛒 Cart
             {cartCount > 0 && (
@@ -79,15 +82,22 @@ export default function Header() {
       </div>
       <nav className="bg-purple-100">
         <div className="max-w-6xl mx-auto px-2 flex gap-1 overflow-x-auto">
-          {tabs.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              className="px-4 py-2.5 text-sm text-purple-900 hover:bg-purple-200 rounded-t-2xl whitespace-nowrap"
-            >
-              {t.label}
-            </Link>
-          ))}
+          {tabs.map((t) => {
+            const active = isActiveTab(pathname, t.href);
+            return (
+              <Link
+                key={t.href}
+                href={t.href}
+                aria-current={active ? "page" : undefined}
+                className={
+                  "px-4 py-2.5 text-sm rounded-t-2xl whitespace-nowrap " +
+                  (active ? "bg-purple-700 text-white font-semibold" : "text-purple-900 hover:bg-purple-200")
+                }
+              >
+                {t.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </header>

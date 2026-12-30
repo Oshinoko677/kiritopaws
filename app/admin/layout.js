@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { logout as apiLogout } from "../lib/auth";
 import { useApp } from "../providers";
+import NotificationBell from "../components/NotificationBell";
 
 const navigationSections = [
   {
@@ -166,6 +167,10 @@ export default function AdminLayout({ children }) {
               </nav>
               <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">{current.label}</h1>
             </div>
+          </div>
+
+          <div className="ml-auto">
+            <NotificationBell />
           </div>
 
           <div className="relative">

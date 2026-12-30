@@ -38,6 +38,7 @@ export default function EditPet() {
     petsApi
       .getById(id)
       .then((pet) => {
+        if (!pet) return setError("Pet not found.");
         const keys = [...FIELDS.map(([k]) => k), "type", "gender", "story"];
         setOwnerId(pet.ownerId);
         setForm(Object.fromEntries(keys.map((k) => [k, pet[k] ?? ""])));

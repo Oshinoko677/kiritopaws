@@ -1,5 +1,6 @@
 "use client";
 
+import SafeImage from "../../components/SafeImage";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
@@ -131,11 +132,7 @@ export default function AdoptionRequests() {
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        {request.petImageUrl ? (
-                          <img src={request.petImageUrl} alt={request.petName} className="h-12 w-12 rounded-lg object-cover" />
-                        ) : (
-                          <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-50">🐾</span>
-                        )}
+                        <SafeImage src={request.petImageUrl} alt={request.petName} className="h-12 w-12 shrink-0 rounded-lg" sizes="48px" emojiClass="text-base" />
                         <div>
                           <p className="font-semibold">{request.petName}</p>
                           <p className="text-xs text-slate-500">{request.petLocation}</p>

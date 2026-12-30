@@ -1,37 +1,44 @@
 
 "use client";
 
+import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { petsApi } from "../lib/pets";
+import { PAGE_SIZE } from "../lib/paging.mjs";
+import Pagination from "../components/Pagination";
 
 export default function MyPets() {
-  const [pets, setPets] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [result, setResult] = useState({ key: null, pets: [], total: 0, error: "" });
+  const [page, setPage] = useState(1);
+  const [reload, setReload] = useState(0);
+  const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  async function fetchMyPets() {
-    try {
-      setLoading(true);
-      setError("");
+  const key = page + ":" + reload;
+  const loading = result.key !== key;
+  const { pets, total } = result;
+  const error = deleteError || result.error;
 
-      const data = await petsApi.getMyPets();
-      setPets(data || []);
-    } catch (err) {
-      setError(err.message || "Failed to load your pets.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const fetchMyPets = () => {
+    setDeleteError("");
+    setReload((n) => n + 1);
+  };
 
   useEffect(() => {
+    let active = true;
     petsApi
-      .getMyPets()
-      .then((data) => setPets(data || []))
-      .catch((err) => setError(err.message || "Failed to load your pets."))
-      .finally(() => setLoading(false));
-  }, []);
+      .getMyPets({ page })
+      .then((data) => {
+        if (active) setResult({ key, ...data, error: "" });
+      })
+      .catch((err) => {
+        if (active) setResult({ key, pets: [], total: 0, error: err.message || "Failed to load your pets." });
+      });
+    return () => {
+      active = false;
+    };
+  }, [key, page]);
 
   async function handleDelete(id) {
     const confirmed = window.confirm(
@@ -42,13 +49,14 @@ export default function MyPets() {
 
     try {
       setDeletingId(id);
-      setError("");
+      setDeleteError("");
 
       await petsApi.delete(id);
-      await fetchMyPets();
+      // Removing the only pet on a later page steps back one page
+      if (pets.length === 1 && page > 1) setPage(page - 1);
+      else setReload((n) => n + 1);
     } catch (err) {
-      setError(err.message || "Failed to delete pet.");
-      setDeletingId(null);
+      setDeleteError(err.message || "Failed to delete pet.");
     } finally {
       setDeletingId(null);
     }
@@ -141,17 +149,7 @@ export default function MyPets() {
 
               {/* Image */}
 
-              {pet.imageUrl ? (
-                <img
-                  src={pet.imageUrl}
-                  alt={pet.name}
-                  className="w-full h-52 object-cover"
-                />
-              ) : (
-                <div className="w-full h-52 bg-gray-100 flex items-center justify-center text-5xl">
-                  🐾
-                </div>
-              )}
+              <SafeImage src={pet.imageUrl} alt={pet.name} className="w-full h-52" sizes="(max-width: 640px) 100vw, 360px" />
 
               <div className="p-4">
 
@@ -215,6 +213,10 @@ export default function MyPets() {
           ))}
 
         </div>
+      )}
+
+      {!loading && !error && (
+        <Pagination page={page} total={total} size={PAGE_SIZE} onPage={setPage} />
       )}
 
     </main>
