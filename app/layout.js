@@ -1,9 +1,11 @@
 import "./globals.css";
 import Providers from "./providers";
 import Header from "./components/Header";
+import { SITE_URL } from "./lib/site";
 
 export const metadata = {
-  title: "KiritoPaws - Pet supplies and adoption",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "KiritoPaws - Pet supplies and adoption", template: "%s | KiritoPaws" },
   description: "Shop pet supplies and help pets find a loving home.",
 };
 
