@@ -13,6 +13,7 @@ const EMPTY = {
   description: "",
   category: "",
   price: "",
+  oldPrice: "",
   rating: "",
   stock: "",
   imageUrl: "",
@@ -77,6 +78,7 @@ export default function AdminProducts() {
       description: p.description || "",
       category: p.category || "",
       price: String(p.price ?? ""),
+      oldPrice: Number(p.old_price) > 0 ? String(p.old_price) : "",
       rating: String(p.rating ?? ""),
       stock: String(p.stock ?? ""),
       imageUrl: p.image_url || "",
@@ -96,6 +98,9 @@ export default function AdminProducts() {
     if (!form.category.trim()) return setMsg("Category is required.");
     if (form.price === "" || Number(form.price) <= 0)
       return setMsg("Price must be greater than 0.");
+    // Also rejects text such as "1.2.3"
+    if (form.oldPrice !== "" && !(Number(form.oldPrice) > Number(form.price)))
+      return setMsg("Old price must be higher than the price, or left empty.");
     if (form.stock === "" || Number(form.stock) < 0)
       return setMsg("Stock is required.");
     if (form.rating === "" || Number(form.rating) < 0 || Number(form.rating) > 5)
@@ -108,6 +113,7 @@ export default function AdminProducts() {
         description: form.description || "",
         category: form.category,
         price: Number(form.price),
+        old_price: Number(form.oldPrice), // 0 means no discount
         rating: Number(form.rating),
         stock: Number(form.stock),
         imageUrl: form.imageUrl || "",
@@ -162,6 +168,7 @@ export default function AdminProducts() {
           </select>
 
           <input className={box} placeholder="Price" inputMode="decimal" value={form.price} onChange={setNumberField("price")} />
+          <input className={box} placeholder="Old price (optional, shows a discount)" aria-label="Old price" inputMode="decimal" value={form.oldPrice} onChange={setNumberField("oldPrice")} />
           <input className={box} placeholder="Stock" inputMode="numeric" value={form.stock} onChange={setNumberField("stock")} />
           <input className={box} placeholder="Rating (0-5)" inputMode="decimal" value={form.rating} onChange={setNumberField("rating")} />
           <div className="mb-2 md:col-span-2">

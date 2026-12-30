@@ -1,13 +1,17 @@
 "use client";
 import Link from "next/link";
 import SafeImage from "../components/SafeImage";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../providers";
 import { isSelected } from "../lib/cartItems.mjs";
 
 export default function Cart() {
-  const { cartItems, selectedItems, cartTotal, selectItem, setQty, removeFromCart } = useApp();
+  const { user, cartItems, selectedItems, cartTotal, selectItem, setQty, removeFromCart, refreshPrices } = useApp();
   const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    if (user?.id) refreshPrices();
+  }, [user?.id, refreshPrices]);
 
   async function changeQty(id, qty) {
     setMsg("");

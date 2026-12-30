@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SafeImage from "./SafeImage";
 import { PET_EMOJI } from "../lib/constants";
+import { formatAge } from "../lib/age.mjs";
 
 export default function PetCard({ pet, onAdopt }) {
   return (
@@ -15,7 +16,7 @@ export default function PetCard({ pet, onAdopt }) {
       <div className="p-3">
         <h3 className="font-semibold text-black">{pet.name}</h3>
         <p className="text-sm text-gray-500">
-          {pet.type}, {pet.age}
+          {[pet.type, formatAge(pet.age)].filter(Boolean).join(", ")}
         </p>
         <p className="text-sm text-gray-500">📍 {pet.location}</p>
         <span className="inline-block mt-3 text-sm font-medium text-purple-700">

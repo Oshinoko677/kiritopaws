@@ -11,6 +11,16 @@ export function summarize(items) {
   };
 }
 
+// Copies today's name, price and photo onto the saved items.
+// An item whose product is gone is left as it was; the order will refuse it.
+export function withCurrentProducts(items, products) {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  return items.map((i) => {
+    const p = byId.get(i.productId);
+    return p ? { ...i, name: p.name, price: p.price, imageUrl: p.imageUrl } : i;
+  });
+}
+
 // Pass null as the id to change every item
 export const withSelection = (items, productId, selected) =>
   items.map((i) => (productId === null || i.productId === productId ? { ...i, selected } : i));
