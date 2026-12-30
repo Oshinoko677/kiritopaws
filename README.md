@@ -18,7 +18,7 @@ Taken with sample data.
 
 - Product search by name, category and description, with category filters and pages
 - Pet listings filtered by type and location
-- Cart, checkout, stock tracking and order cancellation
+- Cart with item selection, checkout, stock tracking and order cancellation
 - Adoption requests, with the owner's contact shown only after approval
 - In-app notifications for new orders, order updates, adoption requests and decisions
 - Photo uploads, resized in the browser and cleaned up when replaced or removed
