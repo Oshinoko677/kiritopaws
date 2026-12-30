@@ -164,9 +164,8 @@ export default function AdminProducts() {
           <input className={box} placeholder="Price" inputMode="decimal" value={form.price} onChange={setNumberField("price")} />
           <input className={box} placeholder="Stock" inputMode="numeric" value={form.stock} onChange={setNumberField("stock")} />
           <input className={box} placeholder="Rating (0-5)" inputMode="decimal" value={form.rating} onChange={setNumberField("rating")} />
-          <input className={box + " md:col-span-2"} placeholder="Image URL" value={form.imageUrl} onChange={setField("imageUrl")} />
-          <div className="md:col-span-2">
-            <PhotoInput key={`${editingId}-${reload}`} onBusy={setUploading} onUpload={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
+          <div className="mb-2 md:col-span-2">
+            <PhotoInput key={`${editingId}-${reload}`} value={form.imageUrl} onBusy={setUploading} onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
           </div>
           <textarea className={box + " md:col-span-2"} placeholder="Description" rows={2} value={form.description} onChange={setField("description")} />
         </div>

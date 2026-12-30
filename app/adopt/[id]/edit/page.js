@@ -14,7 +14,6 @@ const FIELDS = [
   ["age", "Age (years)"],
   ["location", "Location", true],
   ["health", "Health information"],
-  ["imageUrl", "Image URL"],
   ["contact", "Contact (phone or email)", true],
 ];
 const box = "mt-1 w-full border border-gray-300 rounded-lg px-4 py-3 text-black bg-white";
@@ -39,7 +38,7 @@ export default function EditPet() {
       .getById(id)
       .then((pet) => {
         if (!pet) return setError("Pet not found.");
-        const keys = [...FIELDS.map(([k]) => k), "type", "gender", "story"];
+        const keys = [...FIELDS.map(([k]) => k), "imageUrl", "type", "gender", "story"];
         setOwnerId(pet.ownerId);
         setForm(Object.fromEntries(keys.map((k) => [k, pet[k] ?? ""])));
       })
@@ -82,7 +81,7 @@ export default function EditPet() {
             <input className={box} value={form[k]} onChange={set(k)} />
           </label>
         ))}
-        <PhotoInput onBusy={setUploading} onUpload={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
+        <PhotoInput value={form.imageUrl} onBusy={setUploading} onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
         <label className="block">
           Pet type
           <select className={box} value={form.type} onChange={set("type")}>
