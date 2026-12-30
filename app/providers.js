@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { getUser, isLoggedIn, syncUser } from "./lib/auth";
-import { getCart, addToCart, updateCartItem, removeCartItem, clearCart, selectCartItem } from "./lib/cart";
+import { getCart, addToCart, updateCartItem, removeCartItem, clearCart, selectCartItem, refreshPrices as fetchCartPrices } from "./lib/cart";
 import { countUnread } from "./lib/notifications";
 
 const AppContext = createContext(null);
@@ -37,6 +37,15 @@ export default function Providers({ children }) {
       setCart(data && data.items ? data : EMPTY_CART);
     } catch {
       setCart(EMPTY_CART);
+    }
+  }, []);
+
+  const refreshPrices = useCallback(async () => {
+    if (!isLoggedIn()) return;
+    try {
+      setCart(await fetchCartPrices());
+    } catch {
+      // keep the saved prices; checkout checks them again
     }
   }, []);
 
@@ -96,6 +105,7 @@ export default function Providers({ children }) {
         refreshUnread,
         refreshUser,
         refreshCart,
+        refreshPrices,
         cart: cart?.items || [],
         cartItems: cart?.items || [],
         selectedItems: cart?.selectedItems || [],

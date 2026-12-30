@@ -5,6 +5,7 @@ import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { petsApi } from "../lib/pets";
+import { formatAge } from "../lib/age.mjs";
 import { PAGE_SIZE } from "../lib/paging.mjs";
 import Pagination from "../components/Pagination";
 
@@ -176,7 +177,7 @@ export default function MyPets() {
                 </p>
 
                 <p className="text-gray-500 text-sm mt-2">
-                  {pet.age != null ? `${pet.age} years old` : "Age not specified"}
+                  {formatAge(pet.age) ? `Age: ${formatAge(pet.age)}` : "Age not specified"}
                 </p>
 
                 {/* Actions */}

@@ -10,6 +10,7 @@ import {
   Menu,
   Package,
   PawPrint,
+  Store,
   HeartHandshake,
   ShoppingBag,
   Users,
@@ -121,6 +122,13 @@ export default function AdminLayout({ children }) {
       </nav>
 
       <div className="border-t border-slate-800 p-4">
+        <Link
+          href="/"
+          className="mb-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        >
+          <Store size={19} strokeWidth={1.8} />
+          <span>View site</span>
+        </Link>
         <p className="text-xs text-slate-500">KiritoPaws admin workspace</p>
       </div>
     </aside>

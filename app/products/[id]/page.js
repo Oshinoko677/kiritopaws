@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import AddToCart from "../../components/AddToCart";
 import ProductCard from "../../components/ProductCard";
 import SafeImage from "../../components/SafeImage";
+import { discountPercent } from "../../lib/pricing.mjs";
 import { fetchProductById, fetchRelatedProducts } from "../../lib/products";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function ProductDetail({ params }) {
 
   const price = Number(product.price);
   const oldPrice = Number(product.old_price || 0);
-  const discount = oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : 0;
+  const discount = discountPercent(price, oldPrice);
 
   return (
     <main className="max-w-5xl mx-auto px-4 mt-4">

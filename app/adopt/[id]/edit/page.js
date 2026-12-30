@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import PhotoInput from "../../../components/PhotoInput";
 import { petsApi } from "../../../lib/pets";
+import { isValidAge } from "../../../lib/age.mjs";
 import { PET_TYPES } from "../../../lib/constants";
 import { useApp } from "../../../providers";
 
@@ -52,10 +53,13 @@ export default function EditPet() {
     if (FIELDS.some(([k, , required]) => required && !form[k].trim()) || !form.type) {
       return setError("Fill in the name, type, location and contact.");
     }
+    if (!isValidAge(form.age)) {
+      return setError("Age must be a number of years, such as 2 or 0.5, or left empty.");
+    }
     setBusy(true);
     setError("");
     try {
-      await petsApi.update(id, form);
+      await petsApi.update(id, { ...form, age: form.age.trim() });
       router.push("/adopt/" + id);
     } catch (err) {
       setError(err.message || "Could not save your changes.");
@@ -78,7 +82,7 @@ export default function EditPet() {
         {FIELDS.map(([k, label]) => (
           <label key={k} className="block">
             {label}
-            <input className={box} value={form[k]} onChange={set(k)} />
+            <input className={box} inputMode={k === "age" ? "decimal" : undefined} value={form[k]} onChange={set(k)} />
           </label>
         ))}
         <PhotoInput value={form.imageUrl} onBusy={setUploading} onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
