@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "../providers";
 import { cancelOrder, fetchMyOrders } from "../lib/orders";
@@ -7,10 +8,7 @@ import { cancelOrder, fetchMyOrders } from "../lib/orders";
 export default function Orders() {
   const { user, authReady } = useApp();
   const [orders, setOrders] = useState(null);
-  const [placed] = useState(
-    () => typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("placed") === "1"
-  );
+  const placed = useSearchParams().get("placed") === "1";
   const [cancelingId, setCancelingId] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
