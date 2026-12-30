@@ -341,36 +341,16 @@ export default function NewPet() {
           />
         </div>
 
-        {/* Image URL */}
-        <div>
-          <label htmlFor="pet-image-url" className={labelClass}>
-            Image URL
-          </label>
-
-          <input
-            id="pet-image-url"
-            type="url"
-            name="imageUrl"
-            value={formData.imageUrl}
-            onChange={handleChange}
-            aria-invalid={Boolean(fieldErrors.imageUrl)}
-            aria-describedby={
-              fieldErrors.imageUrl ? "imageUrl-error" : undefined
-            }
-            className={getInputClass("imageUrl")}
-            placeholder="https://example.com/pet.jpg"
-          />
-          {fieldError("imageUrl")}
-          <div className="mt-3">
-            <PhotoInput
-              onBusy={setUploading}
-              onUpload={(url) => {
-                setFormData((prev) => ({ ...prev, imageUrl: url }));
-                setFieldErrors((prev) => ({ ...prev, imageUrl: "" }));
-              }}
-            />
-          </div>
-        </div>
+        {/* Photo */}
+        <PhotoInput
+          value={formData.imageUrl}
+          error={fieldErrors.imageUrl}
+          onBusy={setUploading}
+          onChange={(url) => {
+            setFormData((prev) => ({ ...prev, imageUrl: url }));
+            setFieldErrors((prev) => ({ ...prev, imageUrl: "" }));
+          }}
+        />
 
         {/* Story */}
         <div>
