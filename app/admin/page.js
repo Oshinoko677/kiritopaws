@@ -45,10 +45,11 @@ export default function AdminHome() {
             <Card label="Registered Users" value={stats.totalUsers} accent="blue" />
             <Card label="Total Products" value={stats.totalProducts} accent="amber" />
           </div>
-          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            Pet adoption statistics require backend aggregate data. The existing admin
-            stats endpoint does not include pet listing or adoption-request totals.
-          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <Card label="Pets available" value={stats.availablePets ?? "-"} accent="purple" />
+            <Card label="Pets adopted" value={stats.adoptedPets ?? "-"} accent="green" />
+            <Card label="Pending adoption requests" value={stats.pendingRequests ?? "-"} accent="amber" />
+          </div>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -134,6 +135,8 @@ function QuickLink({ href, label }) {
 function StatusBadge({ status }) {
   const styles = {
     Pending: "bg-amber-100 text-amber-700",
+    Confirmed: "bg-sky-100 text-sky-700",
+    Processing: "bg-indigo-100 text-indigo-700",
     Paid: "bg-blue-100 text-blue-700",
     Shipped: "bg-purple-100 text-purple-700",
     Delivered: "bg-emerald-100 text-emerald-700",

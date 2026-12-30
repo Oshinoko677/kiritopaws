@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import SafeImage from "../../components/SafeImage";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useApp } from "../../providers";
 import { petsApi } from "../../lib/pets";
+import { PET_TYPES } from "../../lib/constants";
+import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
+import Pagination from "../../components/Pagination";
 
 export default function AdminPets() {
   const { user, authReady } = useApp();
   const router = useRouter();
-  const [pets, setPets] = useState(null);
+  const [result, setResult] = useState({ pets: null, total: 0, error: "" });
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
+  const { pets, total, error } = result;
 
   useEffect(() => {
     if (!authReady) return;
@@ -23,39 +28,26 @@ export default function AdminPets() {
 
   useEffect(() => {
     if (user?.role !== "Admin") return;
+    let active = true;
+    const adopted = status ? status === "adopted" : null;
+    petsApi
+      .search({ adopted, type, q: search.trim(), page, size: ADMIN_PAGE_SIZE })
+      .then((data) => {
+        if (active) setResult({ ...data, error: "" });
+      })
+      .catch((err) => {
+        if (active) setResult({ pets: [], total: 0, error: err.message || "Failed to load pet listings." });
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, search, type, status, page]);
 
-    async function loadPets() {
-      try {
-        setError("");
-        setPets(await petsApi.getAll(null));
-      } catch (err) {
-        setPets([]);
-        setError(err.message || "Failed to load pet listings.");
-      }
-    }
-
-    loadPets();
-  }, [user]);
-
-  const types = useMemo(
-    () => [...new Set((pets || []).map((pet) => pet.type).filter(Boolean))],
-    [pets]
-  );
-
-  const filteredPets = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return (pets || []).filter((pet) => {
-      const matchesSearch =
-        !query ||
-        pet.name?.toLowerCase().includes(query) ||
-        pet.ownerName?.toLowerCase().includes(query);
-      const matchesType = !type || pet.type === type;
-      const matchesStatus =
-        !status ||
-        (status === "available" ? !pet.adopted : pet.adopted);
-      return matchesSearch && matchesType && matchesStatus;
-    });
-  }, [pets, search, type, status]);
+  // A new filter starts again at the first page
+  const filterBy = (setter) => (event) => {
+    setter(event.target.value);
+    setPage(1);
+  };
 
   if (!authReady || !user || user.role !== "Admin") {
     return <main className="p-6 text-black">Checking access...</main>;
@@ -79,23 +71,23 @@ export default function AdminPets() {
       <div className="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3">
         <input
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={filterBy(setSearch)}
           placeholder="Search pet or owner"
           className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-purple-500"
         />
         <select
           value={type}
-          onChange={(event) => setType(event.target.value)}
+          onChange={filterBy(setType)}
           className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-purple-500"
         >
           <option value="">All types</option>
-          {types.map((petType) => (
+          {PET_TYPES.map((petType) => (
             <option key={petType} value={petType}>{petType}</option>
           ))}
         </select>
         <select
           value={status}
-          onChange={(event) => setStatus(event.target.value)}
+          onChange={filterBy(setStatus)}
           className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-purple-500"
         >
           <option value="">All statuses</option>
@@ -105,13 +97,13 @@ export default function AdminPets() {
       </div>
 
       {pets === null && <p className="text-slate-500">Loading pet listings...</p>}
-      {pets && filteredPets.length === 0 && (
+      {pets && pets.length === 0 && (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-slate-500">
           No pet listings match the selected filters.
         </p>
       )}
 
-      {filteredPets.length > 0 && (
+      {pets?.length > 0 && (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
@@ -126,21 +118,11 @@ export default function AdminPets() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredPets.map((pet) => (
+                {pets.map((pet) => (
                   <tr key={pet.id} className="hover:bg-slate-50">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        {pet.imageUrl ? (
-                          <img
-                            src={pet.imageUrl}
-                            alt={pet.name}
-                            className="h-12 w-12 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100">
-                            🐾
-                          </span>
-                        )}
+                        <SafeImage src={pet.imageUrl} alt={pet.name} className="h-12 w-12 shrink-0 rounded-lg" sizes="48px" emojiClass="text-base" />
                         <span className="font-semibold text-slate-900">{pet.name}</span>
                       </div>
                     </td>
@@ -179,6 +161,7 @@ export default function AdminPets() {
           </div>
         </section>
       )}
+      <Pagination page={page} total={total} size={ADMIN_PAGE_SIZE} onPage={setPage} />
     </div>
   );
 }

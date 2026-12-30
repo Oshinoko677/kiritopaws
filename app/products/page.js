@@ -1,27 +1,27 @@
 import Link from "next/link";
 import ProductCard from "../components/ProductCard";
+import Pagination from "../components/Pagination";
 import { CATEGORIES } from "../lib/constants";
-import { fetchAllProducts } from "../lib/products";
+import { PAGE_SIZE, parsePage } from "../lib/paging.mjs";
+import { searchProducts } from "../lib/products";
 
 export const dynamic = "force-dynamic";
 
 export default async function Products({ searchParams }) {
   const sp = await searchParams;
-  const category = (sp.category || "").trim();
-  const q = (sp.q || "").trim();
+  const category = String(sp.category || "").trim();
+  const q = String(sp.q || "").trim();
+  const page = parsePage(sp.page);
 
-  const all = await fetchAllProducts();
-  let products = all;
+  const { products, total } = await searchProducts({ q, category, page });
 
-  if (category) {
-    const cat = category.toLowerCase();
-    products = products.filter((p) => (p.category || "").toLowerCase() === cat);
-  }
-
-  if (q) {
-    const needle = q.toLowerCase();
-    products = products.filter((p) => (p.name || "").toLowerCase().includes(needle));
-  }
+  const hrefFor = (to) => {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    if (q) params.set("q", q);
+    if (to > 1) params.set("page", to);
+    return "/products" + (params.size ? "?" + params : "");
+  };
 
   const chip = "rounded-full px-4 py-1.5 text-sm whitespace-nowrap ";
 
@@ -58,6 +58,7 @@ export default async function Products({ searchParams }) {
           ))}
         </div>
       )}
+      <Pagination page={page} total={total} size={PAGE_SIZE} hrefFor={hrefFor} />
     </main>
   );
 }
