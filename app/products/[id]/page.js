@@ -1,15 +1,28 @@
 import Link from "../../components/StoreLink";
+import { cache } from "react";
+import { imageSrc } from "../../lib/images.mjs";
+import { pageMetadata } from "../../lib/site";
 import { notFound } from "next/navigation";
 import AddToCart from "../../components/AddToCart";
 import ProductCard from "../../components/ProductCard";
 import SafeImage from "../../components/SafeImage";
+import { discountPercent } from "../../lib/pricing.mjs";
 import { fetchProductById, fetchRelatedProducts } from "../../lib/products";
 
 export const dynamic = "force-dynamic";
 
+// The page and its metadata share one lookup
+const getProduct = cache(fetchProductById);
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const product = await getProduct(id).catch(() => null);
+  return product ? pageMetadata(product.name, product.description, imageSrc(product.image_url)) : {};
+}
+
 export default async function ProductDetail({ params }) {
   const { id } = await params;
-  const product = await fetchProductById(id);
+  const product = await getProduct(id);
 
   if (!product) notFound();
 
@@ -17,7 +30,7 @@ export default async function ProductDetail({ params }) {
 
   const price = Number(product.price);
   const oldPrice = Number(product.old_price || 0);
-  const discount = oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : 0;
+  const discount = discountPercent(price, oldPrice);
 
   return (
     <main className="max-w-5xl mx-auto px-4 mt-4">

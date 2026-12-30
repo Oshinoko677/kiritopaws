@@ -22,9 +22,11 @@ grant select, insert, delete on storage.objects to authenticated;
 
 export const setupSql = () => readFile(new URL("../supabase/setup.sql", import.meta.url), "utf8");
 
-export async function createDb() {
+// existing: SQL for tables that were there before setup.sql ran
+export async function createDb(existing = "") {
   const db = new PGlite();
   await db.exec(stubs);
+  await db.exec(existing);
   await db.exec(await setupSql());
 
   // Runs a query the way the app would: as that user, with row level security on

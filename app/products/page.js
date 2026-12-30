@@ -6,6 +6,11 @@ import { searchProducts } from "../lib/products";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Shop",
+  description: "Food, toys and care for dogs, cats, fish and birds.",
+};
+
 export default async function Products({ searchParams }) {
   const sp = await searchParams;
   const category = String(sp.category || "").trim();

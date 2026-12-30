@@ -31,6 +31,18 @@ test("one pending request per person", async () => {
   await request(second);
 });
 
+test("admins and the owner hear about new requests", async () => {
+  assert.equal((await messages(admin)).filter((m) => /^New adoption request for Momo/.test(m)).length, 2);
+  assert.equal((await messages(owner)).filter((m) => m === "Someone asked to adopt Momo.").length, 2);
+});
+
+test("the database refuses a second pending copy", async () => {
+  await assert.rejects(
+    db.query("insert into adoption_requests(pet_id, user_id, message) values ($1, $2, 'again')", [pet, first]),
+    /adoption_one_pending/,
+  );
+});
+
 test("only an admin decides", async () => {
   await assert.rejects(decide(first, await requestId(first), "Approved"), /Admins only/);
 });
@@ -46,8 +58,18 @@ test("approval adopts the pet, rejects the others and tells everyone", async () 
   assert.equal((await contact(second)).length, 0);
   assert.match((await messages(first))[0], /was approved/);
   assert.match((await messages(second))[0], /was not approved/);
-  assert.match((await messages(owner))[0], /was approved/);
+  assert.ok((await messages(owner)).some((m) => /was approved/.test(m)));
   await assert.rejects(decide(admin, await requestId(second), "Approved"), /already reviewed/);
+});
+
+test("a deleted applicant does not block a decision", async () => {
+  const gone = await user();
+  const keep = await user();
+  const [{ id }] = await as(owner, "select create_pet($1::jsonb, '9811111111') as id", [JSON.stringify({ name: "Kiwi", type: "Bird" })]);
+  for (const uid of [gone, keep]) await as(uid, "select request_adoption($1, 'please')", [id]);
+  await db.query("delete from auth.users where id = $1", [gone]);
+  const req = await one("select id from adoption_requests where pet_id = $1 and user_id = $2", [id, keep]);
+  await decide(admin, req.id, "Approved");
 });
 
 test("users reach only their own photo folder", async () => {

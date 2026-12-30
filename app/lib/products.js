@@ -19,6 +19,16 @@ export async function fetchPopularProducts(limit) {
   return (await run(query)).map(toProduct);
 }
 
+// The database cannot compare two columns in a filter, so the caller checks old_price > price
+export async function fetchProductsWithOldPrice() {
+  const query = supabase.from("products").select("*").gt("old_price", 0).order("id");
+  return (await run(query)).map(toProduct);
+}
+
+export async function fetchProductsByIds(ids) {
+  return (await run(supabase.from("products").select("*").in("id", ids))).map(toProduct);
+}
+
 export async function fetchRelatedProducts(product, limit = 4) {
   if (!product.category) return [];
   const query = supabase.from("products").select("*").eq("category", product.category).neq("id", product.id).order("id").limit(limit);

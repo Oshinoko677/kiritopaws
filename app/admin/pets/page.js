@@ -18,6 +18,9 @@ export default function AdminPets() {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
+  const [reload, setReload] = useState(0);
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
   const { pets, total, error } = result;
 
   useEffect(() => {
@@ -41,13 +44,29 @@ export default function AdminPets() {
     return () => {
       active = false;
     };
-  }, [user, search, type, status, page]);
+  }, [user, search, type, status, page, reload]);
 
   // A new filter starts again at the first page
   const filterBy = (setter) => (event) => {
     setter(event.target.value);
     setPage(1);
   };
+
+  async function remove(pet) {
+    if (!confirm(`Delete the listing for ${pet.name}? Its adoption requests are deleted too.`)) return;
+    setDeletingId(pet.id);
+    setDeleteError("");
+    try {
+      await petsApi.delete(pet.id);
+      // Removing the only pet on a later page steps back one page
+      if (pets.length === 1 && page > 1) setPage(page - 1);
+      else setReload((n) => n + 1);
+    } catch (err) {
+      setDeleteError(err.message || "Failed to delete the listing.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   if (!authReady || !user || user.role !== "Admin") {
     return <main className="p-6 text-black">Checking access...</main>;
@@ -62,9 +81,9 @@ export default function AdminPets() {
         </p>
       </div>
 
-      {error && (
-        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {error}
+      {(deleteError || error) && (
+        <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {deleteError || error}
         </p>
       )}
 
@@ -114,7 +133,7 @@ export default function AdminPets() {
                   <th className="px-5 py-3">Type</th>
                   <th className="px-5 py-3">Location</th>
                   <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Details</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -140,7 +159,7 @@ export default function AdminPets() {
                         {pet.adopted ? "Adopted" : "Available"}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
                       <Link
                         href={`/adopt/${pet.id}`}
                         className="font-medium text-purple-700 hover:underline"
@@ -153,6 +172,14 @@ export default function AdminPets() {
                       >
                         Edit
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => remove(pet)}
+                        disabled={deletingId === pet.id}
+                        className="ml-4 font-medium text-red-700 hover:underline disabled:opacity-60"
+                      >
+                        {deletingId === pet.id ? "Deleting..." : "Delete"}
+                      </button>
                     </td>
                   </tr>
                 ))}

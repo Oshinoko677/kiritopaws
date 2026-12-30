@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { notFound, useParams } from "next/navigation";
 import Link from "../../components/StoreLink";
 import { petsApi } from "../../lib/pets";
+import { formatAge } from "../../lib/age.mjs";
 import { useApp } from "../../providers";
 import AdoptionRequestModal from "../../components/AdoptionRequestModal";
 
@@ -104,7 +105,7 @@ export default function PetDetails() {
             </p>
 
             <p>
-              <strong>Age:</strong> {pet.age ?? "Not specified"}
+              <strong>Age:</strong> {formatAge(pet.age) || "Not specified"}
             </p>
 
             <p>

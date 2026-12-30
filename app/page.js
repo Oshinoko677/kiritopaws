@@ -6,14 +6,16 @@ import FaqSection from "./components/FaqSection";
 import ProductCard from "./components/ProductCard";
 import PetCard from "./components/PetCard";
 import Reveal from "./components/Reveal";
-import { fetchPopularProducts } from "./lib/products";
+import { fetchPopularProducts, fetchProductsWithOldPrice } from "./lib/products";
+import { flashSale } from "./lib/pricing.mjs";
 import { petsApi } from "./lib/pets";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [products, pets] = await Promise.all([
+  const [products, sale, pets] = await Promise.all([
     fetchPopularProducts(4).catch(() => null),
+    fetchProductsWithOldPrice().then((products) => flashSale(products, 4)).catch(() => []),
     petsApi.search({ size: 4 }).then((result) => result.pets).catch(() => null),
   ]);
 
@@ -35,6 +37,18 @@ export default async function Home() {
 
       <div className="home-content">
         <div className="store-shell">
+          {sale.length > 0 && (
+            <section className="home-popular" aria-labelledby="flash-sale">
+              <Reveal className="section-heading">
+                <h2 id="flash-sale">Flash sale</h2>
+                <Link href="/products" data-motion="control" className="store-text-link">Shop all <ArrowUpRight size={16} /></Link>
+              </Reveal>
+              <Reveal className="store-grid" perItem>
+                {sale.map((product) => <ProductCard key={product.id} product={product} />)}
+              </Reveal>
+            </section>
+          )}
+
           <section className="home-popular" aria-labelledby="popular-products">
             <Reveal className="section-heading">
               <h2 id="popular-products">Popular picks</h2>

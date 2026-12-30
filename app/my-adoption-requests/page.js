@@ -4,6 +4,7 @@ import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "../components/StoreLink";
 import { getMyAdoptionRequests } from "../lib/adoptionRequests";
+import { useApp } from "../providers";
 
 const statusStyles = {
   Pending: "bg-amber-100 text-amber-700",
@@ -12,6 +13,7 @@ const statusStyles = {
 };
 
 export default function MyAdoptionRequests() {
+  const { user, authReady } = useApp();
   const [requests, setRequests] = useState(null);
   const [error, setError] = useState("");
 
@@ -26,6 +28,7 @@ export default function MyAdoptionRequests() {
   }
 
   useEffect(() => {
+    if (!user) return;
     let active = true;
     getMyAdoptionRequests()
       .then((data) => {
@@ -40,7 +43,16 @@ export default function MyAdoptionRequests() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
+
+  if (!authReady) return <main className="p-6 text-black">Loading...</main>;
+  if (!user) {
+    return (
+      <main className="max-w-md mx-auto mt-10 bg-white p-6 rounded-2xl text-black">
+        Please <Link href="/login" className="text-purple-700 underline">log in</Link> to see your adoption requests.
+      </main>
+    );
+  }
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-8">

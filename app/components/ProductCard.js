@@ -1,11 +1,12 @@
 import Link from "./StoreLink";
 import { Star } from "lucide-react";
 import SafeImage from "./SafeImage";
+import { discountPercent } from "../lib/pricing.mjs";
 
 export default function ProductCard({ product }) {
   const price = Number(product.price);
   const oldPrice = Number(product.old_price || 0);
-  const discount = oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : 0;
+  const discount = discountPercent(price, oldPrice);
 
   return (
     <Link

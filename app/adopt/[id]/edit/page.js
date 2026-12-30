@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "../../../components/StoreLink";
 import PhotoInput from "../../../components/PhotoInput";
 import { petsApi } from "../../../lib/pets";
+import { isValidAge } from "../../../lib/age.mjs";
 import { PET_TYPES } from "../../../lib/constants";
 import { useApp } from "../../../providers";
 
@@ -14,7 +15,6 @@ const FIELDS = [
   ["age", "Age (years)"],
   ["location", "Location", true],
   ["health", "Health information"],
-  ["imageUrl", "Image URL"],
   ["contact", "Contact (phone or email)", true],
 ];
 const box = "mt-1 w-full border border-gray-300 rounded-lg px-4 py-3 text-black bg-white";
@@ -39,7 +39,7 @@ export default function EditPet() {
       .getById(id)
       .then((pet) => {
         if (!pet) return setError("Pet not found.");
-        const keys = [...FIELDS.map(([k]) => k), "type", "gender", "story"];
+        const keys = [...FIELDS.map(([k]) => k), "imageUrl", "type", "gender", "story"];
         setOwnerId(pet.ownerId);
         setForm(Object.fromEntries(keys.map((k) => [k, pet[k] ?? ""])));
       })
@@ -53,10 +53,13 @@ export default function EditPet() {
     if (FIELDS.some(([k, , required]) => required && !form[k].trim()) || !form.type) {
       return setError("Fill in the name, type, location and contact.");
     }
+    if (!isValidAge(form.age)) {
+      return setError("Age must be a number of years, such as 2 or 0.5, or left empty.");
+    }
     setBusy(true);
     setError("");
     try {
-      await petsApi.update(id, form);
+      await petsApi.update(id, { ...form, age: form.age.trim() });
       router.push("/adopt/" + id);
     } catch (err) {
       setError(err.message || "Could not save your changes.");
@@ -79,10 +82,10 @@ export default function EditPet() {
         {FIELDS.map(([k, label]) => (
           <label key={k} className="block">
             {label}
-            <input className={box} value={form[k]} onChange={set(k)} />
+            <input className={box} inputMode={k === "age" ? "decimal" : undefined} value={form[k]} onChange={set(k)} />
           </label>
         ))}
-        <PhotoInput onBusy={setUploading} onUpload={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
+        <PhotoInput value={form.imageUrl} onBusy={setUploading} onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
         <label className="block">
           Pet type
           <select className={box} value={form.type} onChange={set("type")}>

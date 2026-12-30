@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
-import { apiFetch } from "../../lib/api";
+import { fetchOrdersPage, setOrderStatus } from "../../lib/orders";
+import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
+import Pagination from "../../components/Pagination";
 
 const STATUSES = ["Pending", "Confirmed", "Processing", "Paid", "Shipped", "Delivered", "Cancelled"];
 
@@ -11,6 +13,8 @@ export default function AdminOrders() {
   const router = useRouter();
   const [orders, setOrders] = useState(null);
   const [msg, setMsg] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     if (!authReady) return;
@@ -20,18 +24,27 @@ export default function AdminOrders() {
 
   useEffect(() => {
     if (!user || user.role !== "Admin") return;
-    apiFetch("/orders")
-      .then((data) => setOrders(data))
-      .catch((e) => { setOrders([]); setMsg(e.message); });
-  }, [user]);
+    let active = true;
+    fetchOrdersPage(page)
+      .then((data) => {
+        if (!active) return;
+        setOrders(data.orders);
+        setTotal(data.total);
+      })
+      .catch((e) => {
+        if (!active) return;
+        setOrders([]);
+        setMsg(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, page]);
 
   async function updateStatus(id, status) {
     setMsg("");
     try {
-      const updated = await apiFetch(`/orders/${id}/status`, {
-        method: "PUT",
-        body: JSON.stringify({ status }),
-      });
+      const updated = await setOrderStatus(id, status);
       setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
     } catch (e) {
       setMsg(e.message);
@@ -99,6 +112,7 @@ export default function AdminOrders() {
           </div>
         </section>
       )}
+      <Pagination page={page} total={total} size={ADMIN_PAGE_SIZE} onPage={setPage} />
     </div>
   );
 }
