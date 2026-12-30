@@ -45,16 +45,16 @@ export default function AddToCart({ product }) {
       <div className="flex items-center gap-3">
         <span className="text-sm text-gray-500">Quantity</span>
         <div className="flex items-center bg-purple-50 rounded-full">
-          <button onClick={() => setQty(Math.max(1, qty - 1))} className="w-9 h-9 text-lg text-purple-900">−</button>
+          <button data-motion="control" onClick={() => setQty(Math.max(1, qty - 1))} className="w-9 h-9 text-lg text-purple-900">−</button>
           <span className="w-8 text-center text-black">{qty}</span>
-          <button onClick={() => setQty(qty + 1)} className="w-9 h-9 text-lg text-purple-900">+</button>
+          <button data-motion="control" onClick={() => setQty(qty + 1)} className="w-9 h-9 text-lg text-purple-900">+</button>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button onClick={add} disabled={busy} className="bg-purple-100 text-purple-900 px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
+        <button data-motion="control" onClick={add} disabled={busy} className="bg-purple-100 text-purple-900 px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
           {added ? "Added to cart ✓" : "Add to cart"}
         </button>
-        <button onClick={buyNow} disabled={busy} className="bg-purple-700 text-white px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
+        <button data-motion="control" onClick={buyNow} disabled={busy} className="bg-purple-700 text-white px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
           Buy now
         </button>
       </div>

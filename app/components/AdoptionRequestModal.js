@@ -1,26 +1,56 @@
 "use client";
 
 import SafeImage from "./SafeImage";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import Link from "./StoreLink";
 import { createAdoptionRequest } from "../lib/adoptionRequests";
 
 export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const overlay = useRef(null);
+  const panel = useRef(null);
+  const exit = useRef(null);
+
+  const closeDialog = useCallback(() => {
+    if (submitting || exit.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+
+    exit.current = gsap.timeline({ onComplete: onClose })
+      .to(overlay.current, { opacity: 0, duration: 0.17, ease: "power2.in" }, 0)
+      .to(panel.current, { y: 8, duration: 0.17, ease: "power2.in" }, 0);
+  }, [onClose, submitting]);
+
+  useEffect(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.timeline({ defaults: { duration: 0.24, ease: "power2.out" } })
+        .from(overlay.current, { opacity: 0 }, 0)
+        .from(panel.current, { y: 12 }, 0);
+    });
+
+    return () => {
+      exit.current?.kill();
+      media.revert();
+    };
+  }, []);
 
   useEffect(() => {
     function closeOnEscape(event) {
-      if (event.key === "Escape" && !submitting) onClose();
+      if (event.key === "Escape") closeDialog();
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose, submitting]);
+  }, [closeDialog]);
 
   async function submit(event) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || exit.current) return;
 
     const trimmedMessage = message.trim();
     if (!trimmedMessage) {
@@ -48,8 +78,9 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+    <div ref={overlay} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="adoption-request-title"
@@ -64,7 +95,7 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeDialog}
             disabled={submitting}
             className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
             aria-label="Close adoption request"
@@ -115,7 +146,7 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
           <div className="mt-6 flex justify-end gap-3">
             <button
               type="button"
-              onClick={onClose}
+              onClick={closeDialog}
               disabled={submitting}
               className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "../../components/StoreLink";
 import { notFound } from "next/navigation";
 import AddToCart from "../../components/AddToCart";
 import ProductCard from "../../components/ProductCard";

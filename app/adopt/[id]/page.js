@@ -4,7 +4,7 @@
 import SafeImage from "../../components/SafeImage";
 import { useEffect, useState } from "react";
 import { notFound, useParams } from "next/navigation";
-import Link from "next/link";
+import Link from "../../components/StoreLink";
 import { petsApi } from "../../lib/pets";
 import { useApp } from "../../providers";
 import AdoptionRequestModal from "../../components/AdoptionRequestModal";

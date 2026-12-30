@@ -1,19 +1,22 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "../components/StoreLink";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { PET_TYPES } from "../lib/constants";
 import { petsApi } from "../lib/pets";
 import { PAGE_SIZE, parsePage } from "../lib/paging.mjs";
 import PetCard from "../components/PetCard";
+import Reveal from "../components/Reveal";
 import Pagination from "../components/Pagination";
 import AdoptionRequestModal from "../components/AdoptionRequestModal";
 import { useApp } from "../providers";
+import { useStoreNavigation } from "../components/StoreNavigation";
 
 function Adopt() {
   const router = useRouter();
+  const { navigate } = useStoreNavigation();
   const searchParams = useSearchParams();
   const { user } = useApp();
   const type = searchParams.get("type") || "";
@@ -56,7 +59,8 @@ function Adopt() {
   function searchLocation(event) {
     event.preventDefault();
     const value = new FormData(event.currentTarget).get("location").trim();
-    router.push(hrefFor({ location: value }));
+    const href = hrefFor({ location: value });
+    if (!navigate(href)) router.push(href);
   }
 
   const chip = "rounded-full px-4 py-1.5 text-sm whitespace-nowrap ";
@@ -71,15 +75,15 @@ function Adopt() {
   }
 
   return (
-    <main className="max-w-6xl mx-auto px-4 mt-4">
+    <main className="store-shell store-directory">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-black">
-          Pets looking for a home 🐾
+        <h1 className="store-page-title">
+          Pets looking for a home
         </h1>
 
         <Link
           href="/adopt/new"
-          className="bg-purple-700 text-white px-5 py-2 rounded-full text-sm"
+          data-motion="control" className="store-button"
         >
           Post a pet
         </Link>
@@ -158,11 +162,11 @@ function Adopt() {
       {/* Pet cards */}
 
       {!loading && !error && pets.length > 0 && (
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <Reveal className="store-grid mt-6" perItem>
           {pets.map((pet) => (
             <PetCard key={pet.id} pet={pet} onAdopt={openRequest} />
           ))}
-        </div>
+        </Reveal>
       )}
 
       {!loading && !error && (

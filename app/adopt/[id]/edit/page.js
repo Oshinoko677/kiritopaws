@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "../../../components/StoreLink";
 import PhotoInput from "../../../components/PhotoInput";
 import { petsApi } from "../../../lib/pets";
 import { PET_TYPES } from "../../../lib/constants";

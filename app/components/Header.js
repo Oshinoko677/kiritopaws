@@ -1,105 +1,78 @@
 "use client";
-import Link from "next/link";
-import { useState } from "react";
+
+import Link from "./StoreLink";
+import { CirclePlus, Heart, House, Menu, PawPrint, Search, ShoppingBag, ShoppingCart } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "../providers";
 import NotificationBell from "./NotificationBell";
-import { logout as apiLogout } from "../lib/auth";
+import { useStoreNavigation } from "./StoreNavigation";
 import { isActiveTab } from "../lib/nav.mjs";
 
-export default function Header() {
-  const { user, cartCount, refreshUser } = useApp();
+const links = [
+  { label: "Home", href: "/", Icon: House },
+  { label: "Shop", href: "/products", Icon: ShoppingBag },
+  { label: "Adopt", href: "/adopt", Icon: Heart },
+  { label: "Post a pet", href: "/adopt/new", Icon: CirclePlus },
+];
+
+export default function Header({ onOpenSidebar, sidebarOpen }) {
+  const { cartCount } = useApp();
   const router = useRouter();
+  const { navigate } = useStoreNavigation();
   const pathname = usePathname();
-  const [q, setQ] = useState("");
 
-  if (pathname?.startsWith("/admin")) return null;
-
-  function search(e) {
-    e.preventDefault();
-    router.push("/products?q=" + encodeURIComponent(q.trim()));
+  function search(event) {
+    event.preventDefault();
+    const query = new FormData(event.currentTarget).get("q").trim();
+    const href = query ? "/products?q=" + encodeURIComponent(query) : "/products";
+    if (!navigate(href)) router.push(href);
   }
-
-  function logout() {
-    apiLogout();
-    refreshUser();
-    router.push("/");
-  }
-
-  const tabs = [
-    { label: "Home", href: "/" },
-    { label: "Shop", href: "/products" },
-    { label: "Adopt", href: "/adopt" },
-    { label: "Post a Pet", href: "/adopt/new" },
-  ];
-  if (user) {
-    tabs.push({ label: "My Pets", href: "/my-pets" });
-    tabs.push({ label: "My Orders", href: "/orders" });
-  }
-  if (user?.role === "Customer") {
-    tabs.push({ label: "My Adoption Requests", href: "/my-adoption-requests" });
-  }
-  if (user?.role === "Admin") {
-    tabs.push({ label: "Admin Dashboard", href: "/admin" });
-  }
-
-  const name = user && user.ownerName;
 
   return (
-    <header className="bg-white shadow-sm sticky top-0 z-20">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-        <Link href="/" className="text-xl md:text-2xl font-extrabold text-purple-700">
-          KiritoPaws 🐾
-        </Link>
-        <form onSubmit={search} className="order-last md:order-none w-full md:w-auto md:flex-1">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search pet food, toys, beds..."
-            className="w-full bg-purple-50 border border-purple-200 rounded-full px-4 py-2 text-black outline-none focus:border-purple-400"
-          />
-        </form>
-        <div className="ml-auto md:ml-0 flex items-center gap-2">
-          <NotificationBell />
-          <Link href="/cart" className="relative bg-purple-100 text-purple-900 rounded-full px-3 py-2 text-sm">
-            🛒 Cart
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-purple-700 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">
-                {cartCount}
-              </span>
-            )}
+    <header className="store-header">
+      <div className="store-shell store-header-inner">
+        <div className="store-mobile-brand">
+          <button
+            type="button"
+            className="store-icon-button"
+            aria-label="Open shopping and account sidebar"
+            aria-haspopup="dialog"
+            aria-controls="store-drawer"
+            aria-expanded={sidebarOpen}
+            onClick={onOpenSidebar}
+          >
+            <Menu size={22} aria-hidden="true" />
+          </button>
+          <Link href="/" className="store-brand">
+            <PawPrint size={19} aria-hidden="true" /> KiritoPaws
           </Link>
-          {user ? (
-            <button onClick={logout} className="bg-purple-700 text-white px-4 py-2 rounded-full text-sm">
-              Logout{name ? " (" + name + ")" : ""}
-            </button>
-          ) : (
-            <Link href="/login" className="bg-purple-700 text-white px-4 py-2 rounded-full text-sm">
-              Login
+        </div>
+        <nav className="store-nav" aria-label="Main navigation">
+          {links.map(({ label, href, Icon }) => (
+            <Link key={href} href={href} aria-current={isActiveTab(pathname, href) ? "page" : undefined}>
+              <Icon size={16} aria-hidden="true" /> {label}
             </Link>
-          )}
+          ))}
+        </nav>
+        <form onSubmit={search} role="search" aria-label="Search products" className="store-search">
+          <input type="search" name="q" placeholder="Search products" aria-label="Search products" />
+          <button aria-label="Submit search" type="submit"><Search size={17} aria-hidden="true" /></button>
+        </form>
+        <div className="store-header-actions">
+          <NotificationBell />
+          <Link
+            href="/cart"
+            data-motion="control"
+            className="store-icon-button store-cart-link relative"
+            aria-label={`Cart, ${cartCount} items`}
+            aria-current={pathname === "/cart" ? "page" : undefined}
+          >
+            <ShoppingCart size={19} aria-hidden="true" />
+            <span className="store-cart-label">Cart</span>
+            {cartCount > 0 && <span className="store-count">{cartCount}</span>}
+          </Link>
         </div>
       </div>
-      <nav className="bg-purple-100">
-        <div className="max-w-6xl mx-auto px-2 flex gap-1 overflow-x-auto">
-          {tabs.map((t) => {
-            const active = isActiveTab(pathname, t.href);
-            return (
-              <Link
-                key={t.href}
-                href={t.href}
-                aria-current={active ? "page" : undefined}
-                className={
-                  "px-4 py-2.5 text-sm rounded-t-2xl whitespace-nowrap " +
-                  (active ? "bg-purple-700 text-white font-semibold" : "text-purple-900 hover:bg-purple-200")
-                }
-              >
-                {t.label}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
     </header>
   );
 }

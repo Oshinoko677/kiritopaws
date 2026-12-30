@@ -3,7 +3,7 @@
 
 import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "../components/StoreLink";
 import { petsApi } from "../lib/pets";
 import { PAGE_SIZE } from "../lib/paging.mjs";
 import Pagination from "../components/Pagination";

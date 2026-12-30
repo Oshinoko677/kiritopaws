@@ -12,6 +12,12 @@ async function paged(query, page, size) {
 const select = () => supabase.from("pets").select("*", { count: "exact" });
 
 export const petsApi = {
+  countAdopted: async () => {
+    const { total } = await runPage(
+      supabase.from("pets").select("id", { count: "exact", head: true }).eq("adopted", true)
+    );
+    return total;
+  },
   // adopted: true, false, or null for both
   search: ({ adopted = false, type = "", location = "", q = "", page = 1, size = PAGE_SIZE } = {}) => {
     let query = select();

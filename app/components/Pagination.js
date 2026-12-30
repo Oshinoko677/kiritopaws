@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./StoreLink";
 
 // Links when given hrefFor, buttons when given onPage
 export default function Pagination({ page, total, size, hrefFor, onPage }) {

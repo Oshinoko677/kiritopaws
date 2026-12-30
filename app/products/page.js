@@ -1,7 +1,6 @@
-import Link from "next/link";
 import ProductCard from "../components/ProductCard";
+import Reveal from "../components/Reveal";
 import Pagination from "../components/Pagination";
-import { CATEGORIES } from "../lib/constants";
 import { PAGE_SIZE, parsePage } from "../lib/paging.mjs";
 import { searchProducts } from "../lib/products";
 
@@ -23,42 +22,23 @@ export default async function Products({ searchParams }) {
     return "/products" + (params.size ? "?" + params : "");
   };
 
-  const chip = "rounded-full px-4 py-1.5 text-sm whitespace-nowrap ";
-
   return (
-    <main className="max-w-6xl mx-auto px-4 mt-4">
-      <h1 className="text-2xl font-bold text-black">
-        {q ? 'Results for "' + q + '"' : category ? category : "All products"}
-      </h1>
-
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-        <Link
-          href="/products"
-          className={chip + (!category ? "bg-purple-700 text-white" : "bg-white text-purple-900")}
-        >
-          All
-        </Link>
-        {CATEGORIES.map((c) => (
-          <Link
-            key={c}
-            href={"/products?category=" + encodeURIComponent(c)}
-            className={chip + (category.toLowerCase() === c.toLowerCase() ? "bg-purple-700 text-white" : "bg-white text-purple-900")}
-          >
-            {c}
-          </Link>
-        ))}
-      </div>
-
-      {products.length === 0 ? (
-        <p className="mt-6 text-gray-500">Nothing found. Try another search or category.</p>
-      ) : (
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      )}
-      <Pagination page={page} total={total} size={PAGE_SIZE} hrefFor={hrefFor} />
+    <main className="store-shell store-directory">
+      <section aria-labelledby="shop-title">
+        <h1 id="shop-title" className="store-page-title">
+          {q ? 'Results for "' + q + '"' : category ? category : "Shop pet supplies"}
+        </h1>
+        {products.length === 0 ? (
+          <p className="mt-6 text-gray-500">Nothing found. Try another search or category.</p>
+        ) : (
+          <Reveal key={hrefFor(page)} className="store-grid mt-6" perItem>
+            {products.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </Reveal>
+        )}
+        <Pagination page={page} total={total} size={PAGE_SIZE} hrefFor={hrefFor} />
+      </section>
     </main>
   );
 }

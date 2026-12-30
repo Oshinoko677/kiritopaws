@@ -2,7 +2,7 @@
 
 import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "../components/StoreLink";
 import { getMyAdoptionRequests } from "../lib/adoptionRequests";
 
 const statusStyles = {
