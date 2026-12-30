@@ -36,7 +36,7 @@ export default function Cart() {
       <div className="mt-3 bg-white rounded-2xl divide-y divide-purple-100">
         {cartItems.map((i) => (
           <div key={i.productId} className="p-3 flex gap-3 items-center">
-            <SafeImage src={i.imageUrl} alt={i.name} className="w-20 h-20 rounded-xl shrink-0" fit="contain" />
+            <SafeImage src={i.imageUrl} alt={i.name} className="w-20 h-20 rounded-xl shrink-0" fit="contain" sizes="80px" emojiClass="text-3xl" />
             <div className="flex-1 min-w-0">
               <Link href={"/products/" + i.productId} className="text-black font-medium line-clamp-2">{i.name}</Link>
               <p className="text-purple-700 font-bold">Rs. {i.price}</p>

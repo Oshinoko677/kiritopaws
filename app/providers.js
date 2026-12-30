@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { getUser, isLoggedIn, syncUser } from "./lib/auth";
 import { getCart, addToCart, updateCartItem, removeCartItem, clearCart } from "./lib/cart";
+import { countUnread } from "./lib/notifications";
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
@@ -12,6 +13,15 @@ export default function Providers({ children }) {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [cart, setCart] = useState(EMPTY_CART);
+  const [unread, setUnread] = useState(0);
+
+  const refreshUnread = useCallback(async () => {
+    try {
+      setUnread(isLoggedIn() ? await countUnread() : 0);
+    } catch {
+      setUnread(0); // the badge is optional, so stay quiet
+    }
+  }, []);
 
   const refreshUser = useCallback(() => {
     setUser(isLoggedIn() ? getUser() : null);
@@ -78,6 +88,8 @@ export default function Providers({ children }) {
       value={{
         user,
         authReady,
+        unread,
+        refreshUnread,
         refreshUser,
         refreshCart,
         cart: cart?.items || [],

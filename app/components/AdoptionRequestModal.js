@@ -1,5 +1,6 @@
 "use client";
 
+import SafeImage from "./SafeImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createAdoptionRequest } from "../lib/adoptionRequests";
@@ -74,11 +75,7 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
 
         <form onSubmit={submit} className="p-5">
           <div className="mb-5 flex items-center gap-4 rounded-xl bg-purple-50 p-4">
-            {pet.imageUrl ? (
-              <img src={pet.imageUrl} alt={pet.name} className="h-16 w-16 rounded-xl object-cover" />
-            ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-purple-100 text-2xl">🐾</div>
-            )}
+            <SafeImage src={pet.imageUrl} alt={pet.name} className="h-16 w-16 shrink-0 rounded-xl" sizes="64px" emojiClass="text-2xl" />
             <div>
               <p className="font-bold text-slate-900">{pet.name}</p>
               <p className="text-sm text-slate-600">{pet.type} • {pet.location || "Location unavailable"}</p>

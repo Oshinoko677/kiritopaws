@@ -1,5 +1,6 @@
 "use client";
 
+import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getMyAdoptionRequests } from "../lib/adoptionRequests";
@@ -78,11 +79,7 @@ export default function MyAdoptionRequests() {
           {requests.map((request) => (
             <article key={request.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="flex gap-4 p-5">
-                {request.petImageUrl ? (
-                  <img src={request.petImageUrl} alt={request.petName} className="h-24 w-24 rounded-xl object-cover" />
-                ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-purple-50 text-3xl">🐾</div>
-                )}
+                <SafeImage src={request.petImageUrl} alt={request.petName} className="h-24 w-24 shrink-0 rounded-xl" sizes="96px" emojiClass="text-3xl" />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-bold text-slate-900">{request.petName}</h2>
