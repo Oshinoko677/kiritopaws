@@ -7,7 +7,7 @@ import { checkout } from "../lib/cart";
 import { isValidPhone } from "../lib/phone.mjs";
 
 export default function Checkout() {
-  const { user, authReady, cartItems, cartTotal, refreshCart } = useApp();
+  const { user, authReady, selectedItems, cartTotal, refreshCart } = useApp();
   const router = useRouter();
   const [f, setF] = useState({ name: "", phone: "", address: "" });
   const [msg, setMsg] = useState("");
@@ -26,10 +26,11 @@ export default function Checkout() {
     );
   }
 
-  if (!cartItems || cartItems.length === 0) {
+  if (selectedItems.length === 0) {
     return (
       <main className="max-w-md mx-auto mt-10 bg-white p-6 rounded-2xl text-black">
-        Your cart is empty. <Link href="/products" className="text-purple-700 underline">Go shopping</Link>
+        No items selected. <Link href="/cart" className="text-purple-700 underline">Go to your cart</Link> or{" "}
+        <Link href="/products" className="text-purple-700 underline">keep shopping</Link>.
       </main>
     );
   }
@@ -79,7 +80,7 @@ export default function Checkout() {
       </section>
       <section className="bg-white rounded-2xl p-5 h-fit">
         <h2 className="text-lg font-bold text-black mb-3">Order summary</h2>
-        {cartItems.map((i) => (
+        {selectedItems.map((i) => (
           <div key={i.productId} className="flex justify-between text-sm text-black py-1">
             <span>{i.name} × {i.qty}</span>
             <span>Rs. {i.price * i.qty}</span>
