@@ -47,7 +47,8 @@ async function submit(e) {
       setBusy(false);
     }
   }
-  const box = "w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-3 bg-purple-50 outline-none focus:border-purple-400";
+  const label = "block text-sm font-medium text-gray-700";
+  const box = "mt-1 w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-3 bg-purple-50 outline-none focus:border-purple-400";
 
   return (
     <main className="max-w-sm mx-auto mt-10 px-4">
@@ -57,21 +58,26 @@ async function submit(e) {
         </h1>
         <form onSubmit={submit}>
         {mode === "signup" && (
+          <label className={label}>
+            Display name
+            <input className={box} autoComplete="nickname" placeholder="For example your pet's name" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} />
+          </label>
+        )}
+        <label className={label}>
+          Email
+          <input className={box} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className={label}>
+          Password
           <input
             className={box}
-            placeholder="Display name (for example your pet's name)"
-            value={ownerName}
-            onChange={(e) => setOwnerName(e.target.value)}
+            type="password"
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            placeholder={mode === "signup" ? "6 or more characters" : ""}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
-        )}
-        <input className={box} type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input
-          className={box}
-          type="password"
-          placeholder="Password (6+ characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        </label>
         <button
           type="submit"
           disabled={busy}
@@ -85,13 +91,17 @@ async function submit(e) {
             Forgot password?
           </button>
         )}
-        {msg && <p className="mt-3 text-sm text-black">{msg}</p>}
-        <p
-          className="mt-4 text-sm text-purple-700 cursor-pointer"
-          onClick={() => setMode(mode === "login" ? "signup" : "login")}
+        {msg && <p role="alert" className="mt-3 text-sm text-black">{msg}</p>}
+        <button
+          type="button"
+          className="mt-4 block text-sm text-purple-700 underline"
+          onClick={() => {
+            setMode(mode === "login" ? "signup" : "login");
+            setMsg("");
+          }}
         >
           {mode === "login" ? "New here? Create an account" : "Have an account? Login"}
-        </p>
+        </button>
       </div>
     </main>
   );
