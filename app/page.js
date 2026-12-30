@@ -2,7 +2,8 @@ import Link from "next/link";
 import { CATEGORIES } from "./lib/constants";
 import ProductCard from "./components/ProductCard";
 import PetCard from "./components/PetCard";
-import { fetchPopularProducts } from "./lib/products";
+import { fetchPopularProducts, fetchProductsWithOldPrice } from "./lib/products";
+import { flashSale } from "./lib/pricing.mjs";
 import { petsApi } from "./lib/pets";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,14 @@ async function fetchProducts() {
   }
 }
 
+async function fetchSale() {
+  try {
+    return flashSale(await fetchProductsWithOldPrice(), 4);
+  } catch {
+    return []; // the section is just left out
+  }
+}
+
 async function fetchPets() {
   try {
     return (await petsApi.search({ size: 4 })).pets;
@@ -24,7 +33,7 @@ async function fetchPets() {
 }
 
 export default async function Home() {
-  const [products, pets] = await Promise.all([fetchProducts(), fetchPets()]);
+  const [products, sale, pets] = await Promise.all([fetchProducts(), fetchSale(), fetchPets()]);
 
   const list = products || [];
   const petList = pets || [];
@@ -87,27 +96,24 @@ export default async function Home() {
         ))}
       </div>
 
-      <section className="mt-6 bg-white rounded-2xl p-4">
-        <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-3">
-          <h2 className="text-lg font-bold text-purple-700">⚡ Flash Sale</h2>
-          <Link
-            href="/products"
-            className="text-sm border border-purple-700 text-purple-700 px-3 py-1 rounded-full"
-          >
-            Shop all
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {list.slice(0, 4).map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-        {list.length === 0 && (
-          <p className="text-gray-500 text-sm">
-            {products ? "No products yet." : "Products couldn't be loaded. Please refresh in a moment."}
-          </p>
-        )}
-      </section>
+      {sale.length > 0 && (
+        <section className="mt-6 bg-white rounded-2xl p-4">
+          <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-3">
+            <h2 className="text-lg font-bold text-purple-700">⚡ Flash Sale</h2>
+            <Link
+              href="/products"
+              className="text-sm border border-purple-700 text-purple-700 px-3 py-1 rounded-full"
+            >
+              Shop all
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {sale.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-6">
         <div className="flex justify-between items-center mb-3">
@@ -138,6 +144,11 @@ export default async function Home() {
       </section>
 
       <h2 className="mt-8 mb-3 text-lg font-bold text-black">Just for you</h2>
+      {list.length === 0 && (
+        <p className="text-gray-500 text-sm">
+          {products ? "No products yet." : "Products couldn't be loaded. Please refresh in a moment."}
+        </p>
+      )}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {list.map((p) => (
           <ProductCard key={p.id} product={p} />

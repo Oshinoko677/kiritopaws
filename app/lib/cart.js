@@ -1,6 +1,6 @@
 import { getUser } from "./auth";
-import { isSelected, summarize, withSelection } from "./cartItems.mjs";
-import { fetchProductById } from "./products";
+import { isSelected, summarize, withCurrentProducts, withSelection } from "./cartItems.mjs";
+import { fetchProductById, fetchProductsByIds } from "./products";
 import { supabase, run } from "./supabase";
 
 // The cart stays in this browser, one per user
@@ -19,6 +19,15 @@ async function checkStock(productId, qty) {
 }
 
 export const getCart = async () => save(read());
+
+// Saved prices go stale when an admin changes them
+export async function refreshPrices() {
+  const ids = read().map((i) => i.productId);
+  if (ids.length === 0) return summarize([]);
+  const products = await fetchProductsByIds(ids);
+  // Read again, in case the cart changed while we waited
+  return save(withCurrentProducts(read(), products));
+}
 export async function addToCart(productId, qty = 1) {
   const items = read();
   const found = items.find((i) => i.productId === productId);
@@ -42,8 +51,10 @@ export const selectCartItem = async (productId, selected) => save(withSelection(
 export const clearCart = async () => save([]);
 
 // Orders the selected items. The others stay in the cart.
-export async function checkout({ fullName, phone, address }) {
-  const ordered = read().filter(isSelected);
+export async function checkout({ fullName, phone, address, shownTotal }) {
+  const { selectedItems: ordered, total } = await refreshPrices();
+  // Never place an order for a different amount than the shopper saw
+  if (total !== shownTotal) throw new Error("Prices have changed. Check the new total, then place your order again.");
   await run(supabase.rpc("place_order", {
     p_name: fullName, p_phone: phone, p_address: address,
     p_items: ordered.map((i) => ({ id: i.productId, qty: i.qty })),

@@ -1,17 +1,21 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../providers";
 import { checkout } from "../lib/cart";
 import { isValidPhone } from "../lib/phone.mjs";
 
 export default function Checkout() {
-  const { user, authReady, selectedItems, cartTotal, refreshCart } = useApp();
+  const { user, authReady, selectedItems, cartTotal, refreshCart, refreshPrices } = useApp();
   const router = useRouter();
   const [f, setF] = useState({ name: "", phone: "", address: "" });
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (user?.id) refreshPrices();
+  }, [user?.id, refreshPrices]);
+
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const box = "w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-3 bg-purple-50 outline-none focus:border-purple-400";
@@ -51,11 +55,13 @@ export default function Checkout() {
         fullName: f.name.trim(),
         phone: f.phone.trim(),
         address: f.address.trim(),
+        shownTotal: cartTotal,
       });
       await refreshCart();
       router.push("/orders?placed=1");
     } catch (e) {
       setMsg(e.message || "Checkout failed.");
+      await refreshCart(); // show any new prices
     } finally {
       setBusy(false);
     }
