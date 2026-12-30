@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { meaningful, titleCase } from "../app/lib/text.mjs";
 import { anyColumnFilter, likePattern, pageRange, parsePage } from "../app/lib/paging.mjs";
 import { canOptimize, fitWithin, imageSrc, storagePath } from "../app/lib/images.mjs";
 import { isActiveTab } from "../app/lib/nav.mjs";
@@ -40,4 +41,12 @@ test("one header tab is active", () => {
 test("phone numbers need at least seven digits", () => {
   for (const good of ["9800000000", "+977 98-0000-0000", "01-5555555"]) assert.equal(isValidPhone(good), true);
   for (const bad of ["", "abc", "12345", "-------"]) assert.equal(isValidPhone(bad), false);
+});
+
+test("typed pet details are tidied for display", () => {
+  assert.equal(titleCase("coco"), "Coco");
+  assert.equal(titleCase("new baneshwor"), "New Baneshwor");
+  assert.equal(titleCase(null), "");
+  assert.equal(meaningful("--"), "");
+  assert.equal(meaningful(" Vaccinated "), "Vaccinated");
 });

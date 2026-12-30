@@ -2,9 +2,10 @@ import Image from "next/image";
 import Link from "./components/StoreLink";
 import { ArrowRight, ArrowUpRight, Heart, Package } from "lucide-react";
 import HeroSequence from "./components/HeroSequence";
-import FaqSection from "./components/FaqSection";
+import PetHeading from "./components/PetHeading";
 import ProductCard from "./components/ProductCard";
 import PetCard from "./components/PetCard";
+import RehomeCard from "./components/RehomeCard";
 import Reveal from "./components/Reveal";
 import { fetchPopularProducts, fetchProductsWithOldPrice } from "./lib/products";
 import { flashSale } from "./lib/pricing.mjs";
@@ -40,7 +41,7 @@ export default async function Home() {
           {sale.length > 0 && (
             <section className="home-popular" aria-labelledby="flash-sale">
               <Reveal className="section-heading">
-                <h2 id="flash-sale">Flash sale</h2>
+                <PetHeading id="flash-sale" scene="cat">Flash sale</PetHeading>
                 <Link href="/products" data-motion="control" className="store-text-link">Shop all <ArrowUpRight size={16} /></Link>
               </Reveal>
               <Reveal className="store-grid" perItem>
@@ -51,7 +52,7 @@ export default async function Home() {
 
           <section className="home-popular" aria-labelledby="popular-products">
             <Reveal className="section-heading">
-              <h2 id="popular-products">Popular picks</h2>
+              <PetHeading id="popular-products" scene="dog">Popular picks</PetHeading>
               <Link href="/products" data-motion="control" className="store-text-link">Shop all <ArrowUpRight size={16} /></Link>
             </Reveal>
             {products?.length ? (
@@ -69,12 +70,13 @@ export default async function Home() {
           <Reveal className="home-adoption">
             <section aria-labelledby="home-adoption">
               <div className="section-heading">
-                <h2 id="home-adoption">Pets looking for a home</h2>
+                <PetHeading id="home-adoption" scene="all">Pets looking for a home</PetHeading>
                 <Link href="/adopt" data-motion="control" className="store-text-link">Meet the pets <ArrowUpRight size={16} /></Link>
               </div>
               {pets?.length ? (
-                <div className="store-grid">
+                <div className={"store-grid" + (pets.length < 3 ? " store-grid-roomy" : "")}>
                   {pets.map((pet) => <PetCard key={pet.id} pet={pet} />)}
+                  {pets.length < 4 && <RehomeCard />}
                 </div>
               ) : (
                 <div className="store-empty">
@@ -87,7 +89,6 @@ export default async function Home() {
           </Reveal>
         </div>
       </div>
-      <FaqSection />
     </main>
   );
 }

@@ -13,3 +13,5 @@ export const flashSale = (products, limit) =>
     .sort((a, b) => b.off - a.off)
     .slice(0, limit)
     .map(({ p }) => p);
+
+export const rupees = (amount) => "Rs. " + Number(amount).toLocaleString("en-IN");

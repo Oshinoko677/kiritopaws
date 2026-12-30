@@ -45,7 +45,7 @@ export default function PhotoInput({ value, onChange, onBusy, error }) {
 
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-medium text-gray-700">Photo</legend>
+      <legend className="store-label mb-2">Photo</legend>
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -55,7 +55,7 @@ export default function PhotoInput({ value, onChange, onBusy, error }) {
         <SafeImage key={preview} src={preview} alt="Selected photo" className="h-24 w-24 shrink-0 rounded-lg" fit="contain" sizes="96px" emojiClass="text-3xl" emoji="📷" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <label className="cursor-pointer rounded-full bg-purple-700 px-4 py-2 text-sm font-medium text-white focus-within:ring-2 focus-within:ring-purple-400 focus-within:ring-offset-2">
+            <label className="store-button focus-within:ring-2 focus-within:ring-purple-400 focus-within:ring-offset-2">
               {busy ? "Uploading..." : value ? "Change photo" : "Upload photo"}
               <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pick} disabled={busy} className="sr-only" />
             </label>
@@ -81,7 +81,7 @@ export default function PhotoInput({ value, onChange, onBusy, error }) {
           placeholder="https://example.com/photo.jpg"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={"mt-2 w-full rounded-lg border bg-white px-3 py-2 text-sm text-black outline-none focus:border-purple-500 " + (error ? "border-red-500" : "border-gray-300")}
+          className="store-input"
         />
       )}
       {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}

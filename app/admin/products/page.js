@@ -1,4 +1,5 @@
 "use client";
+import { useFeedback } from "../../components/Feedback";
 import PhotoInput from "../../components/PhotoInput";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,6 +21,7 @@ const EMPTY = {
 };
 
 export default function AdminProducts() {
+  const { confirm } = useFeedback();
   const { user, authReady } = useApp();
   const router = useRouter();
   const [products, setProducts] = useState(null);
@@ -130,7 +132,13 @@ export default function AdminProducts() {
   }
 
   async function remove(id) {
-    if (!confirm("Delete this product?")) return;
+    const sure = await confirm({
+      title: "Delete this product?",
+      text: "It will be removed from the shop. You can’t undo this.",
+      action: "Delete product",
+      cancel: "Keep product",
+    });
+    if (!sure) return;
     setMsg("");
     try {
       await deleteProduct(id);

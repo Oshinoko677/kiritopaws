@@ -4,9 +4,16 @@
 import PhotoInput from "../../components/PhotoInput";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Reveal from "../../components/Reveal";
 import Link from "../../components/StoreLink";
 import { petsApi } from "../../lib/pets";
 import { useApp } from "../../providers";
+
+const STEPS = [
+  { title: "Your pet", fields: ["name", "type", "breed", "age", "gender", "location"] },
+  { title: "Photo and story", fields: ["imageUrl", "health", "story"] },
+  { title: "Contact", fields: ["contact"] },
+];
 
 export default function NewPet() {
   const router = useRouter();
@@ -94,13 +101,23 @@ export default function NewPet() {
   }
 
   const [uploading, setUploading] = useState(false);
+  const [step, setStep] = useState(0);
+  const stepTitle = useRef(null);
+  const lastStep = step === STEPS.length - 1;
+
+  function goTo(next) {
+    setStep(next);
+    setError("");
+    // Wait for the new step to render, then move focus to its heading
+    requestAnimationFrame(() => stepTitle.current?.focus());
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setSuccess("");
 
-    const nextFieldErrors = Object.keys(formData).reduce((result, name) => {
+    const nextFieldErrors = STEPS[step].fields.reduce((result, name) => {
       const message = validateField(name, formData[name]);
       if (message) result[name] = message;
       return result;
@@ -113,6 +130,11 @@ export default function NewPet() {
       formRef.current
         ?.querySelector(`[name="${firstInvalidField}"]`)
         ?.focus();
+      return;
+    }
+
+    if (!lastStep) {
+      goTo(step + 1);
       return;
     }
 
@@ -134,7 +156,7 @@ export default function NewPet() {
 
       await petsApi.create(petData);
 
-      setSuccess("Pet posted successfully! Redirecting to My Pets.");
+      setSuccess("Pet posted. Taking you to My pets.");
       redirectTimer.current = setTimeout(() => router.push("/my-pets"), 1200);
     } catch (err) {
       console.error("Create pet error:", err);
@@ -147,18 +169,10 @@ export default function NewPet() {
   }
 
   const inputClass =
-    "w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500";
-
-  function getInputClass(fieldName) {
-    return `${inputClass} ${
-      fieldErrors[fieldName]
-        ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-        : ""
-    }`;
-  }
+    "store-input";
 
   const labelClass =
-    "block text-sm font-medium text-gray-700 mb-2";
+    "store-label";
 
   function fieldError(fieldName) {
     if (!fieldErrors[fieldName]) return null;
@@ -175,20 +189,20 @@ export default function NewPet() {
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
+    <main className="store-shell store-directory store-narrow">
       <Link
         href="/adopt"
-        className="text-purple-700 hover:underline"
+        className="store-text-link store-back"
       >
         ← Back to adoption
       </Link>
 
-      <div className="mt-6">
-        <h1 className="text-3xl font-bold text-gray-900">
-          Post a Pet 🐾
+      <div>
+        <h1 className="store-page-title">
+          Post a pet
         </h1>
 
-        <p className="text-gray-500 mt-2">
+        <p className="store-lede">
           Help your pet find a loving home.
         </p>
       </div>
@@ -197,12 +211,20 @@ export default function NewPet() {
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        className="mt-8 bg-white rounded-2xl border shadow-sm p-6 space-y-5"
+        className="mt-6 store-panel p-5 sm:p-6"
       >
+        <div className="form-steps" aria-hidden="true">
+          {STEPS.map(({ title }, i) => <span key={title} data-done={i <= step || undefined} />)}
+        </div>
+        <p className="mt-4 text-sm text-gray-600">Step {step + 1} of {STEPS.length}</p>
+        <h2 ref={stepTitle} tabIndex={-1} className="store-panel-title outline-none">{STEPS[step].title}</h2>
+
+        <Reveal key={step} className="mt-5 space-y-5">
+        {step === 0 && <>
         {/* Pet name */}
         <div>
           <label htmlFor="pet-name" className={labelClass}>
-            Pet Name *
+            Pet name *
           </label>
 
           <input
@@ -214,7 +236,7 @@ export default function NewPet() {
             required
             aria-invalid={Boolean(fieldErrors.name)}
             aria-describedby={fieldErrors.name ? "name-error" : undefined}
-            className={getInputClass("name")}
+            className={inputClass}
             placeholder="Enter pet name"
           />
           {fieldError("name")}
@@ -223,7 +245,7 @@ export default function NewPet() {
         {/* Pet type */}
         <div>
           <label htmlFor="pet-type" className={labelClass}>
-            Pet Type *
+            Pet type *
           </label>
 
           <select
@@ -234,7 +256,7 @@ export default function NewPet() {
             required
             aria-invalid={Boolean(fieldErrors.type)}
             aria-describedby={fieldErrors.type ? "type-error" : undefined}
-            className={getInputClass("type")}
+            className={inputClass}
           >
             <option value="">Select pet type</option>
             <option value="Dog">Dog</option>
@@ -276,7 +298,7 @@ export default function NewPet() {
             onChange={handleChange}
             aria-invalid={Boolean(fieldErrors.age)}
             aria-describedby={fieldErrors.age ? "age-error" : undefined}
-            className={getInputClass("age")}
+            className={inputClass}
             placeholder="Enter age"
           />
           {fieldError("age")}
@@ -318,16 +340,19 @@ export default function NewPet() {
             aria-describedby={
               fieldErrors.location ? "location-error" : undefined
             }
-            className={getInputClass("location")}
+            className={inputClass}
             placeholder="Enter location"
           />
           {fieldError("location")}
         </div>
 
+        </>}
+
+        {step === 1 && <>
         {/* Health */}
         <div>
           <label htmlFor="pet-health" className={labelClass}>
-            Health Information
+            Health information
           </label>
 
           <input
@@ -355,7 +380,7 @@ export default function NewPet() {
         {/* Story */}
         <div>
           <label htmlFor="pet-story" className={labelClass}>
-            Pet Story / Description
+            Story
           </label>
 
           <textarea
@@ -365,14 +390,17 @@ export default function NewPet() {
             onChange={handleChange}
             rows={4}
             className={inputClass}
-            placeholder="Tell us about your pet..."
+            placeholder="Tell people about your pet"
           />
         </div>
 
+        </>}
+
+        {step === 2 && <>
         {/* Contact */}
         <div>
           <label htmlFor="pet-contact" className={labelClass}>
-            Contact Information *
+            Contact (phone or email) *
           </label>
 
           <input
@@ -386,16 +414,19 @@ export default function NewPet() {
             aria-describedby={
               fieldErrors.contact ? "contact-error" : undefined
             }
-            className={getInputClass("contact")}
+            className={inputClass}
             placeholder="Enter phone number or email"
           />
           {fieldError("contact")}
         </div>
 
+        </>}
+        </Reveal>
+
         {success && (
           <div
             role="status"
-            className="bg-green-50 border border-green-200 text-green-700 rounded-lg p-4 text-sm"
+            className="mt-5 bg-green-50 border border-green-200 text-green-700 rounded-lg p-4 text-sm"
           >
             {success}
           </div>
@@ -405,20 +436,22 @@ export default function NewPet() {
         {error && (
           <div
             role="alert"
-            className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm whitespace-pre-line"
+            className="mt-5 bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm whitespace-pre-line"
           >
             {error}
           </div>
         )}
 
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={loading || uploading}
-          className="w-full bg-purple-700 hover:bg-purple-800 text-white py-3 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? "Posting Pet..." : "Post Pet"}
-        </button>
+        <div className="mt-6 flex justify-between gap-3">
+          {step > 0 && (
+            <button type="button" onClick={() => goTo(step - 1)} disabled={loading || uploading} className="store-button store-button-outline">
+              Back
+            </button>
+          )}
+          <button type="submit" disabled={loading || uploading || Boolean(success)} className="store-button ml-auto">
+            {loading ? "Posting..." : lastStep ? "Post pet" : "Next"}
+          </button>
+        </div>
       </form>
     </main>
   );

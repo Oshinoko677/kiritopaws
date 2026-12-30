@@ -18,7 +18,7 @@ export default function SafeImage({ src, alt, className = "", emoji, emojiClass 
 
   const contain = fit === "contain";
   return (
-    <div className={`${className} relative overflow-hidden ${contain ? "bg-white" : ""}`}>
+    <div className={`${className} relative overflow-hidden ${contain ? "store-photo" : ""}`}>
       <Image
         src={url}
         alt={alt || ""}

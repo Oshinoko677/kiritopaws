@@ -7,7 +7,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PET_TYPES } from "../lib/constants";
 import { petsApi } from "../lib/pets";
 import { PAGE_SIZE, parsePage } from "../lib/paging.mjs";
+import PetHeading from "../components/PetHeading";
 import PetCard from "../components/PetCard";
+import RehomeCard from "../components/RehomeCard";
 import Reveal from "../components/Reveal";
 import Pagination from "../components/Pagination";
 import AdoptionRequestModal from "../components/AdoptionRequestModal";
@@ -63,8 +65,6 @@ function Adopt() {
     if (!navigate(href)) router.push(href);
   }
 
-  const chip = "rounded-full px-4 py-1.5 text-sm whitespace-nowrap ";
-
   function openRequest(pet) {
     if (user?.role === "Admin") {
       setNotice("Administrators cannot submit customer adoption requests.");
@@ -76,10 +76,8 @@ function Adopt() {
 
   return (
     <main className="store-shell store-directory">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="store-page-title">
-          Pets looking for a home
-        </h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <PetHeading as="h1" id="adopt-title" scene="all">Pets looking for a home</PetHeading>
 
         <Link
           href="/adopt/new"
@@ -91,13 +89,10 @@ function Adopt() {
 
       {/* Pet type filters */}
 
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-5 -mx-1 flex gap-2 overflow-x-auto p-1">
         <Link
           href={hrefFor({ type: "" })}
-          className={
-            chip +
-            (!type ? "bg-purple-700 text-white" : "bg-white text-purple-900")
-          }
+          className="store-chip" aria-current={!type ? "page" : undefined}
         >
           All
         </Link>
@@ -106,12 +101,7 @@ function Adopt() {
           <Link
             key={t}
             href={hrefFor({ type: t })}
-            className={
-              chip +
-              (type === t
-                ? "bg-purple-700 text-white"
-                : "bg-white text-purple-900")
-            }
+            className="store-chip" aria-current={type === t ? "page" : undefined}
           >
             {t}
           </Link>
@@ -120,15 +110,15 @@ function Adopt() {
 
       {/* Location search. The key resets the box when the address changes. */}
 
-      <form key={location} onSubmit={searchLocation} role="search" className="mt-3 flex flex-wrap items-center gap-2">
+      <form key={location} onSubmit={searchLocation} role="search" className="mt-3 flex items-center gap-2">
         <input
           name="location"
           defaultValue={location}
           aria-label="Search by location"
           placeholder="Search by location, e.g. Lalitpur"
-          className="w-full max-w-xs rounded-full border border-purple-200 bg-white px-4 py-2 text-sm text-black outline-none focus:border-purple-400"
+          className="store-input mt-0! min-w-0 max-w-xs rounded-full!"
         />
-        <button type="submit" className="rounded-full bg-purple-700 px-4 py-2 text-sm text-white">Search</button>
+        <button type="submit" className="store-button">Search</button>
         {location && (
           <Link href={hrefFor({ location: "" })} className="text-sm text-purple-700 underline">Clear</Link>
         )}
@@ -137,7 +127,7 @@ function Adopt() {
       {notice && (
         <div
           role="status"
-          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
+          className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
         >
           {notice}
         </div>
@@ -149,7 +139,7 @@ function Adopt() {
 
       {/* Error */}
 
-      {!loading && error && <p className="mt-6 text-red-500">{error}</p>}
+      {!loading && error && <p className="mt-6 text-red-700">{error}</p>}
 
       {/* Empty state */}
 
@@ -162,10 +152,11 @@ function Adopt() {
       {/* Pet cards */}
 
       {!loading && !error && pets.length > 0 && (
-        <Reveal className="store-grid mt-6" perItem>
+        <Reveal className={"store-grid mt-6" + (total < 6 ? " store-grid-roomy" : "")} perItem>
           {pets.map((pet) => (
             <PetCard key={pet.id} pet={pet} onAdopt={openRequest} />
           ))}
+          {total < 6 && <RehomeCard />}
         </Reveal>
       )}
 
@@ -178,7 +169,7 @@ function Adopt() {
           pet={selectedPet}
           onClose={() => setSelectedPet(null)}
           onSuccess={() =>
-            setNotice("Your adoption request was submitted successfully.")
+            setNotice("Your adoption request was sent.")
           }
         />
       )}

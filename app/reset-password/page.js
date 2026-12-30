@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "../components/StoreLink";
 import { supabase } from "../lib/supabase";
 
-const box = "w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-3 bg-purple-50 outline-none focus:border-purple-400";
+const box = "store-input";
 
 export default function ResetPassword() {
   const [status, setStatus] = useState("checking"); // checking | ready | invalid | done
@@ -32,9 +32,9 @@ export default function ResetPassword() {
   }
 
   return (
-    <main className="max-w-sm mx-auto mt-10 px-4">
-      <div className="bg-white p-6 rounded-2xl shadow-sm text-black">
-        <h1 className="text-xl font-bold mb-4">Set a new password</h1>
+    <main className="store-shell store-directory store-form-page">
+      <div className="store-panel p-6">
+        <h1 className="store-panel-title mb-5">Set a new password</h1>
         {status === "checking" && <p>Checking your link...</p>}
         {status === "invalid" && (
           <p>This link is invalid or has expired. <Link href="/login" className="text-purple-700 underline">Request a new one</Link>.</p>
@@ -44,9 +44,13 @@ export default function ResetPassword() {
         )}
         {status === "ready" && (
           <form onSubmit={submit}>
-            <input className={box} type="password" autoComplete="new-password" placeholder="New password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <input className={box} type="password" autoComplete="new-password" placeholder="Repeat new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-            <button disabled={busy} className="w-full bg-purple-700 text-white py-2.5 rounded-full font-medium disabled:opacity-60">
+            <label className="store-label mb-4">New password
+              <input className={box} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+            <label className="store-label mb-4">Repeat new password
+              <input className={box} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            </label>
+            <button disabled={busy} className="store-button w-full">
               {busy ? "Please wait..." : "Save password"}
             </button>
             {msg && <p role="alert" className="mt-3 text-sm">{msg}</p>}

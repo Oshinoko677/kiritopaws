@@ -4,12 +4,31 @@
 import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "../components/StoreLink";
+import Reveal from "../components/Reveal";
+import StoreMessage from "../components/StoreMessage";
+import { PawPrint } from "lucide-react";
+import { useFeedback } from "../components/Feedback";
+import { titleCase } from "../lib/text.mjs";
+import { useApp } from "../providers";
 import { petsApi } from "../lib/pets";
 import { formatAge } from "../lib/age.mjs";
 import { PAGE_SIZE } from "../lib/paging.mjs";
 import Pagination from "../components/Pagination";
 
 export default function MyPets() {
+  const { user, authReady } = useApp();
+
+  if (!authReady) return <main className="store-shell store-directory">Loading...</main>;
+  if (!user) {
+    return (
+      <StoreMessage Icon={PawPrint} title="Log in to see your pets" actions={<Link href="/login" className="store-button">Log in</Link>} />
+    );
+  }
+  return <PetList />;
+}
+
+function PetList() {
+  const { confirm } = useFeedback();
   const [result, setResult] = useState({ key: null, pets: [], total: 0, error: "" });
   const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
@@ -41,10 +60,13 @@ export default function MyPets() {
     };
   }, [key, page]);
 
-  async function handleDelete(id) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this pet?"
-    );
+  async function handleDelete({ id, name }) {
+    const confirmed = await confirm({
+      title: `Delete ${titleCase(name)}?`,
+      text: "This removes the listing and its adoption requests. You can’t undo this.",
+      action: "Delete pet",
+      cancel: "Keep pet",
+    });
 
     if (!confirmed) return;
 
@@ -64,27 +86,27 @@ export default function MyPets() {
   }
 
   return (
-    <main className="max-w-6xl mx-auto px-4 py-8">
+    <main className="store-shell store-directory">
 
       {/* Header */}
 
       <div className="flex flex-wrap justify-between items-center gap-4">
 
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">
-            My Pets 🐾
+          <h1 className="store-page-title">
+            My pets
           </h1>
 
-          <p className="text-gray-500 mt-2">
+          <p className="store-lede">
             Manage the pets you have posted for adoption.
           </p>
         </div>
 
         <Link
           href="/adopt/new"
-          className="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-full"
+          className="store-button"
         >
-          + Post a Pet
+          Post a pet
         </Link>
 
       </div>
@@ -115,12 +137,12 @@ export default function MyPets() {
       {/* Empty */}
 
       {!loading && !error && pets.length === 0 && (
-        <div className="mt-10 text-center py-16 bg-gray-50 rounded-2xl">
+        <div className="mt-10 store-panel px-4 py-14 text-center">
 
-          <div className="text-5xl">🐶</div>
+          <span className="store-message-icon"><PawPrint size={26} aria-hidden="true" /></span>
 
-          <h2 className="text-xl font-semibold mt-4">
-            You haven&apos;t posted any pets yet.
+          <h2 className="store-panel-title">
+            No pets posted yet
           </h2>
 
           <p className="text-gray-500 mt-2">
@@ -129,9 +151,9 @@ export default function MyPets() {
 
           <Link
             href="/adopt/new"
-            className="inline-block mt-5 bg-purple-700 text-white px-6 py-2 rounded-full"
+            className="store-button mt-5"
           >
-            Post Your First Pet
+            Post your first pet
           </Link>
 
         </div>
@@ -140,12 +162,12 @@ export default function MyPets() {
       {/* Pets grid */}
 
       {!loading && !error && pets.length > 0 && (
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <Reveal className="mt-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" perItem>
 
           {pets.map((pet) => (
             <div
               key={pet.id}
-              className="bg-white border rounded-2xl overflow-hidden shadow-sm"
+              className="store-panel overflow-hidden"
             >
 
               {/* Image */}
@@ -157,7 +179,7 @@ export default function MyPets() {
                 <div className="flex justify-between items-center gap-2">
 
                   <h2 className="text-xl font-bold text-gray-900">
-                    {pet.name}
+                    {titleCase(pet.name)}
                   </h2>
 
                   <span
@@ -186,22 +208,22 @@ export default function MyPets() {
 
                   <Link
                     href={`/adopt/${pet.id}`}
-                    className="flex-1 text-center border border-purple-700 text-purple-700 py-2 rounded-lg text-sm"
+                    className="store-button store-button-outline flex-1"
                   >
                     View
                   </Link>
 
                   <Link
                     href={`/adopt/${pet.id}/edit`}
-                    className="flex-1 text-center bg-purple-700 text-white py-2 rounded-lg text-sm"
+                    className="store-button flex-1"
                   >
                     Edit
                   </Link>
 
                   <button
-                    onClick={() => handleDelete(pet.id)}
+                    onClick={() => handleDelete(pet)}
                     disabled={deletingId === pet.id}
-                    className="flex-1 bg-red-600 text-white py-2 rounded-lg text-sm disabled:opacity-50"
+                    className="store-button store-button-danger flex-1"
                   >
                     {deletingId === pet.id ? "Deleting..." : "Delete"}
                   </button>
@@ -213,7 +235,7 @@ export default function MyPets() {
             </div>
           ))}
 
-        </div>
+        </Reveal>
       )}
 
       {!loading && !error && (

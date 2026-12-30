@@ -17,7 +17,7 @@ const FIELDS = [
   ["health", "Health information"],
   ["contact", "Contact (phone or email)", true],
 ];
-const box = "mt-1 w-full border border-gray-300 rounded-lg px-4 py-3 text-black bg-white";
+const box = "store-input";
 
 export default function EditPet() {
   const { id } = useParams();
@@ -68,32 +68,32 @@ export default function EditPet() {
   }
 
   if (!user || !form) {
-    return <main className="max-w-2xl mx-auto px-4 py-8 text-black">{error || "Loading..."}</main>;
+    return <main className="store-shell store-directory store-narrow">{error || "Loading..."}</main>;
   }
   if (user.id !== ownerId && user.role !== "Admin") {
-    return <main className="max-w-2xl mx-auto px-4 py-8 text-black">You can only edit your own pets.</main>;
+    return <main className="store-shell store-directory store-narrow">You can only edit your own pets.</main>;
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
-      <Link href={"/adopt/" + id} className="text-purple-700 hover:underline">Back to pet</Link>
-      <h1 className="mt-4 text-3xl font-bold text-gray-900">Edit pet</h1>
-      <form onSubmit={save} className="mt-6 bg-white rounded-2xl border p-6 space-y-4 text-sm text-gray-700">
+    <main className="store-shell store-directory store-narrow">
+      <Link href={"/adopt/" + id} className="store-text-link store-back">← Back to pet</Link>
+      <h1 className="store-page-title">Edit pet</h1>
+      <form onSubmit={save} className="mt-6 store-panel p-5 sm:p-6 space-y-5">
         {FIELDS.map(([k, label]) => (
-          <label key={k} className="block">
+          <label key={k} className="store-label">
             {label}
             <input className={box} inputMode={k === "age" ? "decimal" : undefined} value={form[k]} onChange={set(k)} />
           </label>
         ))}
         <PhotoInput value={form.imageUrl} onBusy={setUploading} onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))} />
-        <label className="block">
+        <label className="store-label">
           Pet type
           <select className={box} value={form.type} onChange={set("type")}>
             <option value="">Select pet type</option>
             {PET_TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
-        <label className="block">
+        <label className="store-label">
           Gender
           <select className={box} value={form.gender} onChange={set("gender")}>
             <option value="">Select gender</option>
@@ -101,12 +101,12 @@ export default function EditPet() {
             <option>Female</option>
           </select>
         </label>
-        <label className="block">
+        <label className="store-label">
           Story
           <textarea className={box} rows={4} value={form.story} onChange={set("story")} />
         </label>
         {error && <p role="alert" className="text-red-600">{error}</p>}
-        <button disabled={busy || uploading} className="w-full bg-purple-700 text-white py-3 rounded-lg font-semibold disabled:opacity-60">
+        <button disabled={busy || uploading} className="store-button w-full">
           {busy ? "Saving..." : "Save changes"}
         </button>
       </form>

@@ -1,7 +1,10 @@
 "use client";
 import Link from "../components/StoreLink";
+import StoreMessage from "../components/StoreMessage";
+import { ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { rupees } from "../lib/pricing.mjs";
 import { useApp } from "../providers";
 import { checkout } from "../lib/cart";
 import { isValidPhone } from "../lib/phone.mjs";
@@ -18,24 +21,26 @@ export default function Checkout() {
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const box = "w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-3 bg-purple-50 outline-none focus:border-purple-400";
+  const box = "store-input";
 
-  if (!authReady) return <main className="p-6 text-black">Loading...</main>;
+  if (!authReady) return <main className="store-shell store-directory store-narrow">Loading...</main>;
 
   if (!user) {
     return (
-      <main className="max-w-md mx-auto mt-10 bg-white p-6 rounded-2xl text-black">
-        Please <Link href="/login" className="text-purple-700 underline">login</Link> to place your order.
-      </main>
+      <StoreMessage Icon={ShoppingCart} title="Log in to place your order" actions={<Link href="/login" className="store-button">Log in</Link>} />
     );
   }
 
   if (selectedItems.length === 0) {
     return (
-      <main className="max-w-md mx-auto mt-10 bg-white p-6 rounded-2xl text-black">
-        No items selected. <Link href="/cart" className="text-purple-700 underline">Go to your cart</Link> or{" "}
-        <Link href="/products" className="text-purple-700 underline">keep shopping</Link>.
-      </main>
+      <StoreMessage
+        Icon={ShoppingCart}
+        title="No items selected"
+        actions={<>
+          <Link href="/cart" className="store-button">Go to your cart</Link>
+          <Link href="/products" className="store-button store-button-outline">Keep shopping</Link>
+        </>}
+      />
     );
   }
 
@@ -68,35 +73,41 @@ export default function Checkout() {
   }
 
   return (
-    <main className="max-w-4xl mx-auto px-4 mt-4 grid md:grid-cols-2 gap-4">
-      <section className="bg-white rounded-2xl p-5">
-        <h1 className="text-xl font-bold text-black mb-4">Delivery details</h1>
-        <input className={box} placeholder="Full name" maxLength={100} value={f.name} onChange={set("name")} />
-        <input className={box} placeholder="Phone number" type="tel" maxLength={20} value={f.phone} onChange={set("phone")} />
-        <textarea className={box} rows={3} placeholder="Delivery address" maxLength={500} value={f.address} onChange={set("address")} />
+    <main className="store-shell store-directory max-w-5xl grid md:grid-cols-2 gap-5">
+      <section className="store-panel p-5 sm:p-6">
+        <h1 className="store-panel-title mb-4">Delivery details</h1>
+        <label className="store-label mb-4">Full name
+          <input className={box} autoComplete="name" maxLength={100} value={f.name} onChange={set("name")} />
+        </label>
+        <label className="store-label mb-4">Phone number
+          <input className={box} type="tel" autoComplete="tel" maxLength={20} value={f.phone} onChange={set("phone")} />
+        </label>
+        <label className="store-label mb-4">Delivery address
+          <textarea className={box} rows={3} autoComplete="street-address" maxLength={500} value={f.address} onChange={set("address")} />
+        </label>
         <p className="text-sm text-gray-500 mb-3">Payment: cash on delivery</p>
         <button
           onClick={placeOrder}
           disabled={busy}
-          className="w-full bg-purple-700 text-white py-2.5 rounded-full font-medium disabled:opacity-60"
+          className="store-button w-full"
         >
           {busy ? "Placing order..." : "Place order"}
         </button>
-        {msg && <p className="mt-3 text-sm text-black">{msg}</p>}
+        {msg && <p role="alert" className="mt-3 text-sm text-red-700">{msg}</p>}
       </section>
-      <section className="bg-white rounded-2xl p-5 h-fit">
-        <h2 className="text-lg font-bold text-black mb-3">Order summary</h2>
+      <section className="store-panel p-5 sm:p-6 h-fit">
+        <h2 className="store-panel-title mb-3">Order summary</h2>
         {selectedItems.map((i) => (
-          <div key={i.productId} className="flex justify-between text-sm text-black py-1">
+          <div key={i.productId} className="flex justify-between text-sm  py-1">
             <span>{i.name} × {i.qty}</span>
-            <span>Rs. {i.price * i.qty}</span>
+            <span>{rupees(i.price * i.qty)}</span>
           </div>
         ))}
-        <div className="border-t border-purple-100 mt-3 pt-3 flex justify-between font-bold text-black">
+        <div className="border-t border-purple-100 mt-3 pt-3 flex justify-between font-bold ">
           <span>Total</span>
-          <span className="text-purple-700">Rs. {cartTotal}</span>
+          <span className="text-purple-700">{rupees(cartTotal)}</span>
         </div>
-        <p className="text-xs text-gray-500 mt-2">Final prices are confirmed by the server when you place the order.</p>
+        <p className="text-xs text-gray-500 mt-2">We check prices again when you place the order.</p>
       </section>
     </main>
   );

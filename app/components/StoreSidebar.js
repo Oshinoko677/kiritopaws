@@ -3,9 +3,8 @@
 import { Suspense } from "react";
 import Link from "./StoreLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CircleHelp, ClipboardList, Heart, HeartHandshake, LogOut, PawPrint, Settings, UserRound, X } from "lucide-react";
+import { CirclePlus, ClipboardList, HeartHandshake, House, LogOut, PawPrint, Settings, UserRound, X } from "lucide-react";
 import CategorySidebar from "./CategorySidebar";
-import FaqLink from "./FaqLink";
 import { useApp } from "../providers";
 import { logout } from "../lib/auth";
 import { isActiveTab } from "../lib/nav.mjs";
@@ -14,11 +13,12 @@ function ShopCategories({ onNavigate }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isShop = pathname === "/products";
+  const keep = isShop ? ["q", "sort", "stock"].flatMap((name) => (searchParams.get(name) ? [[name, searchParams.get(name)]] : [])) : [];
 
   return (
     <CategorySidebar
       activeCategory={isShop ? searchParams.get("category")?.trim() || "" : undefined}
-      query={isShop ? searchParams.get("q")?.trim() : undefined}
+      keep={keep}
       onNavigate={onNavigate}
     />
   );
@@ -32,10 +32,10 @@ function SidebarAccount({ onNavigate }) {
   if (!authReady) return null;
   if (!user) {
     return (
-      <div className="sidebar-account">
-        <Link href="/login" onNavigate={onNavigate} className="sidebar-account-link" aria-current={pathname === "/login" ? "page" : undefined}>
-          <span className="category-icon"><UserRound size={19} aria-hidden="true" /></span>
-          Log in
+      <div className="side-account">
+        <p>Log in to order, adopt and track requests.</p>
+        <Link href="/login" onNavigate={onNavigate} className="store-button side-login" aria-current={pathname === "/login" ? "page" : undefined}>
+          <UserRound size={17} aria-hidden="true" /> Log in
         </Link>
       </div>
     );
@@ -47,7 +47,7 @@ function SidebarAccount({ onNavigate }) {
     { href: "/my-pets", label: "My pets", Icon: PawPrint },
     { href: "/orders", label: "My orders", Icon: ClipboardList },
   ];
-  if (user.role === "Customer") links.push({ href: "/my-adoption-requests", label: "My adoption requests", Icon: HeartHandshake });
+  if (user.role === "Customer") links.push({ href: "/my-adoption-requests", label: "My requests", Icon: HeartHandshake });
   if (user.role === "Admin") links.push({ href: "/admin", label: "Admin dashboard", Icon: Settings });
 
   function signOut() {
@@ -59,22 +59,22 @@ function SidebarAccount({ onNavigate }) {
   }
 
   return (
-    <div className="sidebar-account">
-      <div className="sidebar-profile">
-        <span className="sidebar-avatar" aria-hidden="true">{initials}</span>
+    <div className="side-account">
+      <div className="side-profile">
+        <span className="side-avatar" aria-hidden="true">{initials}</span>
         <div className="min-w-0">
           <p className="truncate font-semibold">{name}</p>
-          {user.email && <p className="sidebar-profile-email truncate" title={user.email}>{user.email}</p>}
+          {user.email && <p className="side-email truncate" title={user.email}>{user.email}</p>}
         </div>
       </div>
-      <nav aria-label="Account" className="category-list">
+      <nav aria-label="Account" className="side-group">
         {links.map(({ href, label, Icon }) => (
-          <Link key={href} href={href} onNavigate={onNavigate} className="sidebar-account-link" aria-current={isActiveTab(pathname, href) ? "page" : undefined}>
-            <Icon size={16} aria-hidden="true" /> {label}
+          <Link key={href} href={href} onNavigate={onNavigate} className="side-link" aria-current={isActiveTab(pathname, href) ? "page" : undefined}>
+            <Icon size={18} aria-hidden="true" /> {label}
           </Link>
         ))}
-        <button type="button" onClick={signOut} className="sidebar-account-link">
-          <LogOut size={16} aria-hidden="true" /> Log out
+        <button type="button" onClick={signOut} className="side-link">
+          <LogOut size={18} aria-hidden="true" /> Log out
         </button>
       </nav>
     </div>
@@ -99,13 +99,14 @@ export default function StoreSidebar({ onClose }) {
       <Suspense fallback={<CategorySidebar onNavigate={onClose} />}>
         <ShopCategories onNavigate={onClose} />
       </Suspense>
-      <nav className="category-list sidebar-utility" aria-label="Help and adoption stories">
-        <Link href="/pets-found-home" onNavigate={onClose} className="sidebar-account-link" aria-current={pathname === "/pets-found-home" ? "page" : undefined}>
-          <Heart size={16} aria-hidden="true" /> Pets who found a home
+      <nav className="side-group" aria-label="Adoption">
+        <h2>Adoption</h2>
+        <Link href="/adopt/new" onNavigate={onClose} className="side-link side-phone-only" aria-current={pathname === "/adopt/new" ? "page" : undefined}>
+          <CirclePlus size={19} strokeWidth={1.8} aria-hidden="true" /> Post a pet
         </Link>
-        <FaqLink onNavigate={onClose} className="sidebar-account-link">
-          <CircleHelp size={16} aria-hidden="true" /> FAQ
-        </FaqLink>
+        <Link href="/pets-found-home" onNavigate={onClose} className="side-link" aria-current={pathname === "/pets-found-home" ? "page" : undefined}>
+          <House size={19} strokeWidth={1.8} aria-hidden="true" /> Found a home
+        </Link>
       </nav>
       <SidebarAccount onNavigate={onClose} />
     </div>

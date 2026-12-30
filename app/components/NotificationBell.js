@@ -22,7 +22,7 @@ export default function NotificationBell() {
     <Link href="/notifications" aria-label={`Notifications, ${unread} unread`} aria-current={pathname === "/notifications" ? "page" : undefined} data-motion="control" className="store-icon-button relative">
       <Bell size={20} />
       {unread > 0 && (
-        <span className="store-count">
+        <span key={unread} className="store-count">
           {unread > 99 ? "99+" : unread}
         </span>
       )}

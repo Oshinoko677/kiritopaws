@@ -8,7 +8,7 @@ import { PAGE_SIZE, parsePage } from "../lib/paging.mjs";
 import { petsApi } from "../lib/pets";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Pets who found a home | KiritoPaws" };
+export const metadata = { title: "Pets who found a home" };
 
 export default async function PetsFoundHome({ searchParams }) {
   const params = await searchParams;
@@ -24,7 +24,7 @@ export default async function PetsFoundHome({ searchParams }) {
           <h2 id="adopted-pets">Adopted pets</h2>
         </div>
         {result?.pets.length ? (
-          <Reveal key={page} className="store-grid" perItem>
+          <Reveal key={page} className={"store-grid" + (result.total < 4 ? " store-grid-roomy" : "")} perItem>
             {result.pets.map((pet) => <PetCard key={pet.id} pet={pet} />)}
           </Reveal>
         ) : (

@@ -1,15 +1,20 @@
 import { supabase, run, runPage } from "./supabase";
 import { PAGE_SIZE, anyColumnFilter, likePattern, pageRange } from "./paging.mjs";
+import { PRODUCT_SORTS } from "./constants";
 import { currentPhoto, removeUnusedPhoto } from "./photos";
 
 const toProduct = (p) => ({ ...p, price: Number(p.price), rating: Number(p.rating), imageUrl: p.image_url, image: p.image_url });
 const toRow = ({ imageUrl, ...rest }) => ({ ...rest, image_url: imageUrl || null });
 
 // One page of products, filtered in the database
-export async function searchProducts({ q = "", category = "", page = 1, size = PAGE_SIZE } = {}) {
+export async function searchProducts({ q = "", category = "", sort = "", inStock = false, page = 1, size = PAGE_SIZE } = {}) {
   let query = supabase.from("products").select("*", { count: "exact" });
   if (category) query = query.ilike("category", likePattern(category).slice(1, -1));
   if (q) query = query.or(anyColumnFilter(["name", "category", "description"], q));
+  if (inStock) query = query.gt("stock", 0);
+  const { column, ascending } = PRODUCT_SORTS.find(({ value }) => value === sort) || PRODUCT_SORTS[0];
+  if (column !== "id") query = query.order(column, { ascending, nullsFirst: false });
+  // The id breaks ties so pages never overlap
   const { rows, total } = await runPage(query.order("id").range(...pageRange(page, size)));
   return { products: rows.map(toProduct), total };
 }

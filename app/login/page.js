@@ -36,7 +36,7 @@ async function submit(e) {
   }
 }
   async function forgot() {
-    if (!email) return setMsg("Enter your email above, then tap Forgot password.");
+    if (!email) return setMsg("Enter your email above, then select “Forgot password?”");
     setBusy(true);
     try {
       await requestPasswordReset(email);
@@ -47,14 +47,14 @@ async function submit(e) {
       setBusy(false);
     }
   }
-  const label = "block text-sm font-medium text-gray-700";
-  const box = "mt-1 w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-3 bg-purple-50 outline-none focus:border-purple-400";
+  const label = "store-label mb-4";
+  const box = "store-input";
 
   return (
-    <main className="max-w-sm mx-auto mt-10 px-4">
-      <div className="bg-white p-6 rounded-2xl shadow-sm">
-        <h1 className="text-xl font-bold text-black mb-4">
-          {mode === "login" ? "Login" : "Create your account"}
+    <main className="store-shell store-directory store-form-page">
+      <div className="store-panel p-6">
+        <h1 className="store-panel-title mb-5">
+          {mode === "login" ? "Log in" : "Create your account"}
         </h1>
         <form onSubmit={submit}>
         {mode === "signup" && (
@@ -81,9 +81,9 @@ async function submit(e) {
         <button
           type="submit"
           disabled={busy}
-          className="w-full bg-purple-700 text-white py-2.5 rounded-full font-medium disabled:opacity-60"
+          className="store-button w-full"
         >
-          {busy ? "Please wait..." : mode === "login" ? "Login" : "Sign up"}
+          {busy ? "Please wait..." : mode === "login" ? "Log in" : "Sign up"}
         </button>
         </form>
         {mode === "login" && (
@@ -91,7 +91,7 @@ async function submit(e) {
             Forgot password?
           </button>
         )}
-        {msg && <p role="alert" className="mt-3 text-sm text-black">{msg}</p>}
+        {msg && <p role="alert" className="mt-3 text-sm">{msg}</p>}
         <button
           type="button"
           className="mt-4 block text-sm text-purple-700 underline"
@@ -100,7 +100,7 @@ async function submit(e) {
             setMsg("");
           }}
         >
-          {mode === "login" ? "New here? Create an account" : "Have an account? Login"}
+          {mode === "login" ? "New here? Create an account" : "Have an account? Log in"}
         </button>
       </div>
     </main>

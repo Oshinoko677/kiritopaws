@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeedback } from "../../components/Feedback";
 import SafeImage from "../../components/SafeImage";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,7 @@ import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
 import Pagination from "../../components/Pagination";
 
 export default function AdminPets() {
+  const { confirm } = useFeedback();
   const { user, authReady } = useApp();
   const router = useRouter();
   const [result, setResult] = useState({ pets: null, total: 0, error: "" });
@@ -53,7 +55,13 @@ export default function AdminPets() {
   };
 
   async function remove(pet) {
-    if (!confirm(`Delete the listing for ${pet.name}? Its adoption requests are deleted too.`)) return;
+    const sure = await confirm({
+      title: `Delete ${pet.name}?`,
+      text: "This removes the listing and its adoption requests. You can’t undo this.",
+      action: "Delete pet",
+      cancel: "Keep pet",
+    });
+    if (!sure) return;
     setDeletingId(pet.id);
     setDeleteError("");
     try {

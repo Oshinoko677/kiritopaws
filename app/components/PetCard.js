@@ -2,6 +2,7 @@ import Link from "./StoreLink";
 import { ArrowRight, MapPin } from "lucide-react";
 import SafeImage from "./SafeImage";
 import { PET_EMOJI } from "../lib/constants";
+import { titleCase } from "../lib/text.mjs";
 import { formatAge } from "../lib/age.mjs";
 
 export default function PetCard({ pet, onAdopt }) {
@@ -15,11 +16,11 @@ export default function PetCard({ pet, onAdopt }) {
           emoji={PET_EMOJI[pet.type] || "🐾"}
         />
         <div className="p-3 sm:p-4">
-          <h3 className="font-semibold text-black">{pet.name}</h3>
+          <h3 className="font-semibold">{titleCase(pet.name)}</h3>
           <p className="text-sm text-gray-500">
             {[pet.type, formatAge(pet.age)].filter(Boolean).join(", ")}
           </p>
-          <p className="mt-1 flex items-center gap-1 text-sm text-gray-600"><MapPin size={13} className="shrink-0" aria-hidden="true" /> {pet.location}</p>
+          <p className="mt-1 flex items-center gap-1 text-sm text-gray-600"><MapPin size={13} className="shrink-0" aria-hidden="true" /> {titleCase(pet.location)}</p>
           <span className="mt-3 flex items-center gap-1 text-sm font-medium text-purple-700">
             View details <ArrowRight size={14} aria-hidden="true" />
           </span>
@@ -30,9 +31,9 @@ export default function PetCard({ pet, onAdopt }) {
           <button
             type="button"
             onClick={() => onAdopt(pet)}
-            className="w-full rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-800"
+            className="store-button w-full"
           >
-            Adopt / Express Interest
+            Ask to adopt
           </button>
         </div>
       )}

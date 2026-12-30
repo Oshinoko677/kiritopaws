@@ -69,7 +69,7 @@ export default function Header({ onOpenSidebar, sidebarOpen }) {
           >
             <ShoppingCart size={19} aria-hidden="true" />
             <span className="store-cart-label">Cart</span>
-            {cartCount > 0 && <span className="store-count">{cartCount}</span>}
+            {cartCount > 0 && <span key={cartCount} className="store-count">{cartCount}</span>}
           </Link>
         </div>
       </div>

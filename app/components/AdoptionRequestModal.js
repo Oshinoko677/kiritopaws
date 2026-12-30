@@ -2,7 +2,9 @@
 
 import SafeImage from "./SafeImage";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { gsap } from "gsap";
+import { titleCase } from "../lib/text.mjs";
 import Link from "./StoreLink";
 import { createAdoptionRequest } from "../lib/adoptionRequests";
 
@@ -78,7 +80,7 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
   }
 
   return (
-    <div ref={overlay} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+    <div ref={overlay} className="fixed inset-0 z-50 flex items-center justify-center bg-[#1f1b2e]/50 p-4">
       <div
         ref={panel}
         role="dialog"
@@ -86,21 +88,21 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
         aria-labelledby="adoption-request-title"
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl"
       >
-        <div className="flex items-start justify-between border-b border-slate-200 p-5">
+        <div className="flex items-start justify-between border-b border-purple-200 p-5">
           <div>
-            <h2 id="adoption-request-title" className="text-xl font-bold text-slate-900">
-              Adopt / Express Interest
+            <h2 id="adoption-request-title" className="store-panel-title">
+              Ask to adopt {titleCase(pet.name)}
             </h2>
-            <p className="mt-1 text-sm text-slate-500">Submit an application to the pet owner.</p>
+            <p className="mt-1 text-sm text-gray-500">Your message goes to the pet’s owner.</p>
           </div>
           <button
             type="button"
             onClick={closeDialog}
             disabled={submitting}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+            className="store-icon-button"
             aria-label="Close adoption request"
           >
-            ×
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -108,13 +110,13 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
           <div className="mb-5 flex items-center gap-4 rounded-xl bg-purple-50 p-4">
             <SafeImage src={pet.imageUrl} alt={pet.name} className="h-16 w-16 shrink-0 rounded-xl" sizes="64px" emojiClass="text-2xl" />
             <div>
-              <p className="font-bold text-slate-900">{pet.name}</p>
-              <p className="text-sm text-slate-600">{pet.type} • {pet.location || "Location unavailable"}</p>
+              <p className="font-bold">{titleCase(pet.name)}</p>
+              <p className="text-sm text-gray-600">{pet.type} • {titleCase(pet.location) || "Location unavailable"}</p>
             </div>
           </div>
 
-          <label htmlFor="adoption-message" className="mb-2 block text-sm font-medium text-slate-700">
-            Why would you like to adopt {pet.name}? *
+          <label htmlFor="adoption-message" className="store-label">
+            Why would you like to adopt {titleCase(pet.name)}? *
           </label>
           <textarea
             id="adoption-message"
@@ -127,11 +129,7 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
             disabled={submitting}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "adoption-message-error" : undefined}
-            className={`w-full resize-y rounded-xl border px-3 py-2.5 text-sm outline-none focus:ring-2 ${
-              error
-                ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                : "border-slate-300 focus:border-purple-500 focus:ring-purple-100"
-            }`}
+            className="store-input resize-y"
             placeholder="Introduce yourself, describe your home, and explain why you are a good fit..."
           />
           {error && (
@@ -148,16 +146,16 @@ export default function AdoptionRequestModal({ pet, onClose, onSuccess }) {
               type="button"
               onClick={closeDialog}
               disabled={submitting}
-              className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="store-button store-button-outline"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="store-button"
             >
-              {submitting ? "Submitting..." : "Submit Request"}
+              {submitting ? "Sending..." : "Send request"}
             </button>
           </div>
         </form>

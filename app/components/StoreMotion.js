@@ -1,22 +1,26 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { useStoreNavigation } from "./StoreNavigation";
 
+// Keep in step with the matching selector in globals.css
+const INTERACTIVE = "[data-motion], button, .store-button, .store-nav a, .side-link, .store-chip";
+const VARIABLES = ["--interaction-shadow", "--interaction-lift", "--interaction-scale"];
+
 function interactionTarget(node) {
-  if (!(node instanceof Element) || node.closest(":disabled, [aria-disabled='true']")) return null;
-  return node.closest("[data-motion]");
+  const element = node instanceof Element ? node.closest(INTERACTIVE) : null;
+  return element?.matches(":disabled, [aria-disabled='true']") ? null : element;
 }
 
+const cardAt = (node) => (node instanceof Element ? node.closest("[data-motion='card']") : null);
+
 function clearInteraction(element) {
-  element.style.removeProperty("--interaction-shadow");
-  element.style.removeProperty("--interaction-scale");
+  gsap.killTweensOf(element, VARIABLES.join(","));
+  VARIABLES.forEach((name) => element.style.removeProperty(name));
 }
 
 export default function StoreMotion({ children }) {
-  const pathname = usePathname();
   const { content } = useStoreNavigation();
 
   useEffect(() => {
@@ -24,62 +28,76 @@ export default function StoreMotion({ children }) {
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const listeners = new AbortController();
-      const tweens = new Map();
+      const touched = new Set();
       let hovered = null;
       let pressed = null;
 
-      function update(element) {
-        if (!element) return;
-        const isHovered = hovered === element;
-        const isPressed = pressed?.element === element;
-        const isCard = element.dataset.motion === "card";
-        const currentScale = element.style.getPropertyValue("--interaction-scale");
+      const isCard = (element) => element.dataset.motion === "card";
 
-        tweens.get(element)?.kill();
-        tweens.delete(element);
-        if (!isCard && !isPressed && !currentScale) return;
-        if (isPressed && !currentScale) element.style.setProperty("--interaction-scale", "1");
-
-        tweens.set(element, gsap.to(element, {
-          ...(isCard && { "--interaction-shadow": isHovered && !isPressed ? 0.08 : 0 }),
-          ...((isPressed || currentScale) && { "--interaction-scale": isPressed ? 0.975 : 1 }),
-          duration: isPressed ? 0.11 : 0.24,
-          ease: "power2.out",
-          onComplete() {
-            tweens.delete(element);
-            if (!isHovered) element.style.removeProperty("--interaction-shadow");
-            if (!isPressed) element.style.removeProperty("--interaction-scale");
-          },
-        }));
+      function forget(element) {
+        if (element === hovered || element === pressed?.element) return;
+        clearInteraction(element);
+        touched.delete(element);
       }
 
-      function setHovered(next) {
+      function hover(next) {
         const previous = hovered;
         if (previous === next) return;
         hovered = next;
-        update(previous);
-        update(next);
+        for (const element of [previous, next]) {
+          if (!element) continue;
+          const active = element === next;
+          touched.add(element);
+          gsap.killTweensOf(element, "--interaction-shadow,--interaction-lift");
+          gsap.fromTo(element, {
+            "--interaction-shadow": Number(element.style.getPropertyValue("--interaction-shadow")) || 0,
+            "--interaction-lift": element.style.getPropertyValue("--interaction-lift") || "0px",
+          }, {
+            "--interaction-shadow": active ? 0.14 : 0,
+            "--interaction-lift": active ? "-4px" : "0px",
+            duration: 0.28,
+            ease: "power2.out",
+          });
+        }
+      }
+
+      function press(element, pointerId) {
+        touched.add(element);
+        gsap.killTweensOf(element, "--interaction-scale");
+        const from = Number(element.style.getPropertyValue("--interaction-scale")) || 1;
+        const tween = gsap.fromTo(element, { "--interaction-scale": from }, {
+          "--interaction-scale": isCard(element) ? 0.98 : 0.94,
+          duration: 0.1,
+          ease: "power2.out",
+        });
+        pressed = { element, pointerId, tween };
       }
 
       function release(event) {
         if (!pressed || (event.type !== "blur" && pressed.pointerId !== event.pointerId)) return;
-        const { element } = pressed;
+        const { element, tween } = pressed;
         pressed = null;
-        update(element);
+        const spring = () => gsap.to(element, {
+          "--interaction-scale": 1,
+          duration: 0.35,
+          ease: "back.out(2.5)",
+          onComplete: () => forget(element),
+        });
+        // A quick tap still finishes the press, so the click is always visible
+        if (tween.progress() < 1) tween.eventCallback("onComplete", spring);
+        else spring();
       }
 
       const options = { signal: listeners.signal, passive: true };
       document.addEventListener("pointerover", (event) => {
-        if (event.pointerType === "mouse") setHovered(interactionTarget(event.target));
+        if (event.pointerType === "mouse") hover(cardAt(event.target));
       }, options);
       document.addEventListener("pointerout", (event) => {
-        if (event.pointerType === "mouse") setHovered(interactionTarget(event.relatedTarget));
+        if (event.pointerType === "mouse") hover(cardAt(event.relatedTarget));
       }, options);
       document.addEventListener("pointerdown", (event) => {
         const element = interactionTarget(event.target);
-        if (event.button !== 0 || pressed || !element) return;
-        pressed = { element, pointerId: event.pointerId };
-        update(element);
+        if (event.button === 0 && !pressed && element) press(element, event.pointerId);
       }, options);
       window.addEventListener("pointerup", release, options);
       window.addEventListener("pointercancel", release, options);
@@ -87,17 +105,12 @@ export default function StoreMotion({ children }) {
 
       return () => {
         listeners.abort();
-        for (const [element, tween] of tweens) {
-          tween.kill();
-          clearInteraction(element);
-        }
-        if (hovered) clearInteraction(hovered);
-        if (pressed) clearInteraction(pressed.element);
+        touched.forEach(clearInteraction);
       };
     });
 
     return () => media.revert();
-  }, [pathname]);
+  }, []);
 
   return (
     <div ref={content} className="store-route flex-1 pb-12">

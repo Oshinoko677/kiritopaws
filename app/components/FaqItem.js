@@ -22,6 +22,7 @@ export default function FaqItem({ question, children }) {
     const panel = answer.current;
     const open = expanding.current === null ? !item.open : !expanding.current;
     expanding.current = open;
+    item.toggleAttribute("data-closing", !open);
 
     gsap.killTweensOf(panel);
     if (!item.open) {
@@ -36,6 +37,7 @@ export default function FaqItem({ question, children }) {
       ease: open ? "power2.out" : "power2.inOut",
       onComplete() {
         item.open = open;
+        item.removeAttribute("data-closing");
         expanding.current = null;
         gsap.set(panel, { clearProps: "height,opacity" });
       },

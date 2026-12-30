@@ -1,13 +1,14 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useFeedback } from "./Feedback";
 import { useApp } from "../providers";
 
 export default function AddToCart({ product }) {
   const { user, addToCart } = useApp();
   const router = useRouter();
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
+  const { toast } = useFeedback();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -17,8 +18,7 @@ export default function AddToCart({ product }) {
     setBusy(true);
     try {
       await addToCart(Number(product.id), qty);
-      setAdded(true);
-      setTimeout(() => setAdded(false), 2000);
+      toast({ text: "Added to cart", href: "/cart", linkText: "View cart" });
     } catch (e) {
       setMsg(e.message || "Could not add to cart.");
     } finally {
@@ -44,17 +44,17 @@ export default function AddToCart({ product }) {
     <div className="mt-5">
       <div className="flex items-center gap-3">
         <span className="text-sm text-gray-500">Quantity</span>
-        <div className="flex items-center bg-purple-50 rounded-full">
-          <button data-motion="control" onClick={() => setQty(Math.max(1, qty - 1))} className="w-9 h-9 text-lg text-purple-900">−</button>
-          <span className="w-8 text-center text-black">{qty}</span>
-          <button data-motion="control" onClick={() => setQty(qty + 1)} className="w-9 h-9 text-lg text-purple-900">+</button>
+        <div className="store-stepper">
+          <button type="button" aria-label="Decrease quantity" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+          <span>{qty}</span>
+          <button type="button" aria-label="Increase quantity" onClick={() => setQty(qty + 1)}>+</button>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button data-motion="control" onClick={add} disabled={busy} className="bg-purple-100 text-purple-900 px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
-          {added ? "Added to cart ✓" : "Add to cart"}
+        <button type="button" onClick={add} disabled={busy} className="store-button store-button-outline">
+          Add to cart
         </button>
-        <button data-motion="control" onClick={buyNow} disabled={busy} className="bg-purple-700 text-white px-6 py-2.5 rounded-full font-medium disabled:opacity-60">
+        <button type="button" onClick={buyNow} disabled={busy} className="store-button">
           Buy now
         </button>
       </div>

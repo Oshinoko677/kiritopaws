@@ -4,7 +4,7 @@ import Link from "./StoreLink";
 export default function Pagination({ page, total, size, hrefFor, onPage }) {
   const pages = Math.max(1, Math.ceil(total / size));
   if (pages === 1 && page === 1) return null;
-  const style = "rounded-full bg-white border border-purple-200 px-4 py-1.5 text-sm text-purple-900 hover:bg-purple-50";
+  const style = "store-chip";
   // From an out-of-range page, "Previous" goes back to the first page
   const previous = page > pages ? 1 : page - 1;
 

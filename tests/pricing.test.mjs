@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { discountPercent, flashSale } from "../app/lib/pricing.mjs";
+import { discountPercent, flashSale, rupees } from "../app/lib/pricing.mjs";
 import { formatAge, isValidAge } from "../app/lib/age.mjs";
 import { withCurrentProducts } from "../app/lib/cartItems.mjs";
 
@@ -39,4 +39,9 @@ test("ages read in years", () => {
 test("age must be a number or empty", () => {
   for (const ok of ["", "0", "2", "1.5"]) assert.ok(isValidAge(ok), ok);
   for (const bad of ["two", "-1", "1e3", "2 years"]) assert.ok(!isValidAge(bad), bad);
+});
+
+test("prices are grouped for reading", () => {
+  assert.equal(rupees(2499), "Rs. 2,499");
+  assert.equal(rupees("650"), "Rs. 650");
 });

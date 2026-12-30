@@ -43,21 +43,22 @@ export default function StoreNavigation({ children }) {
     clearPending();
     const element = content.current;
     if (!element) return;
-    gsap.killTweensOf(element, "opacity");
+    gsap.killTweensOf(element, "opacity,y");
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      element.style.removeProperty("opacity");
+      gsap.set(element, { clearProps: "opacity,transform" });
       return;
     }
 
     const loading = () => element.querySelector("[data-route-loading]");
     function enter() {
       const currentOpacity = Number(gsap.getProperty(element, "opacity"));
-      gsap.fromTo(element, { opacity: Math.min(currentOpacity, changedPage ? 0.64 : 0.76) }, {
+      gsap.fromTo(element, { opacity: Math.min(currentOpacity, changedPage ? 0.2 : 0.5), y: changedPage ? 14 : 0 }, {
         opacity: 1,
-        duration: changedPage ? 0.38 : 0.27,
-        ease: "power2.out",
-        clearProps: "opacity",
+        y: 0,
+        duration: changedPage ? 0.45 : 0.3,
+        ease: "power3.out",
+        clearProps: "opacity,transform",
         overwrite: "auto",
       });
     }
@@ -81,7 +82,7 @@ export default function StoreNavigation({ children }) {
     const element = content.current;
     return () => {
       clearPending();
-      if (element) gsap.killTweensOf(element, "opacity");
+      if (element) gsap.killTweensOf(element, "opacity,y");
     };
   }, []);
 
@@ -99,8 +100,8 @@ export default function StoreNavigation({ children }) {
     clearPending();
     const element = content.current;
     gsap.to(element, {
-      opacity: 0.34,
-      duration: 0.15,
+      opacity: 0.2,
+      duration: 0.14,
       ease: "power2.inOut",
       overwrite: "auto",
       onComplete() {

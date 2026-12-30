@@ -1,5 +1,8 @@
 "use client";
 import Link from "../components/StoreLink";
+import Reveal from "../components/Reveal";
+import StoreMessage from "../components/StoreMessage";
+import { Bell } from "lucide-react";
 import { useEffect, useState } from "react";
 import { fetchNotifications, markRead } from "../lib/notifications";
 import { useApp } from "../providers";
@@ -30,31 +33,29 @@ export default function Notifications() {
     };
   }, [user, refreshUnread]);
 
-  if (!authReady) return <main className="p-6 text-black">Loading...</main>;
+  if (!authReady) return <main className="store-shell store-directory store-narrow">Loading...</main>;
   if (!user) {
     return (
-      <main className="max-w-md mx-auto mt-10 bg-white p-6 rounded-2xl text-black">
-        Please <Link href="/login" className="text-purple-700 underline">login</Link> to see your notifications.
-      </main>
+      <StoreMessage Icon={Bell} title="Log in to see your notifications" actions={<Link href="/login" className="store-button">Log in</Link>} />
     );
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 mt-4">
-      <h1 className="text-2xl font-bold text-black">Notifications</h1>
+    <main className="store-shell store-directory store-narrow">
+      <h1 className="store-page-title">Notifications</h1>
       {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
       {!error && items === null && <p className="mt-4 text-gray-500">Loading...</p>}
       {items?.length === 0 && <p className="mt-4 text-gray-500">Nothing yet.</p>}
-      <ul className="mt-4 space-y-2">
-        {(items || []).map((n) => (
-          <li key={n.id}>
-            <Link href={n.link || "/"} className={"block rounded-2xl p-4 text-black " + (n.read ? "bg-white" : "bg-purple-100")}>
+      {items?.length > 0 && <Reveal className="mt-6 space-y-3" perItem>
+        {items.map((n) => (
+          <div key={n.id}>
+            <Link href={n.link || "/"} className={"store-card block p-4" + (n.read ? "" : " bg-purple-100!")}>
               <p className={n.read ? "" : "font-semibold"}>{n.message}</p>
               <p className="mt-1 text-xs text-gray-500">{new Date(n.created_at).toLocaleString()}</p>
             </Link>
-          </li>
+          </div>
         ))}
-      </ul>
+      </Reveal>}
     </main>
   );
 }

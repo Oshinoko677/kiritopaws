@@ -2,10 +2,13 @@
 "use client";
 
 import SafeImage from "../../components/SafeImage";
+import Reveal from "../../components/Reveal";
 import { useEffect, useState } from "react";
 import { notFound, useParams } from "next/navigation";
 import Link from "../../components/StoreLink";
 import { petsApi } from "../../lib/pets";
+import { Cake, Heart, MapPin, PawPrint, Stethoscope, VenusAndMars } from "lucide-react";
+import { meaningful, titleCase } from "../../lib/text.mjs";
 import { formatAge } from "../../lib/age.mjs";
 import { useApp } from "../../providers";
 import AdoptionRequestModal from "../../components/AdoptionRequestModal";
@@ -47,7 +50,7 @@ export default function PetDetails() {
 
   if (loading) {
     return (
-      <main className="max-w-5xl mx-auto px-4 py-10">
+      <main className="store-shell store-directory">
         <p className="text-gray-500">Loading pet details...</p>
       </main>
     );
@@ -57,131 +60,98 @@ export default function PetDetails() {
 
   if (error) {
     return (
-      <main className="max-w-5xl mx-auto px-4 py-10">
-        <p className="text-red-500">
+      <main className="store-shell store-directory">
+        <p className="text-red-700">
           {error}
         </p>
-        <Link href="/adopt" className="text-purple-700 mt-4 inline-block">
+        <Link href="/adopt" className="store-text-link mt-4">
           ← Back to adoption
         </Link>
       </main>
     );
   }
 
+  const facts = [
+    { label: "Age", value: formatAge(pet.age), Icon: Cake },
+    { label: "Gender", value: titleCase(pet.gender), Icon: VenusAndMars },
+    { label: "Breed", value: titleCase(meaningful(pet.breed)), Icon: PawPrint },
+    { label: "Location", value: titleCase(meaningful(pet.location)), Icon: MapPin },
+    { label: "Health", value: meaningful(pet.health), Icon: Stethoscope },
+  ];
+
   return (
-    <main className="max-w-5xl mx-auto px-4 py-8">
+    <main className="store-shell store-directory">
 
       <Link
         href="/adopt"
-        className="text-purple-700 hover:underline"
+        className="store-text-link store-back"
       >
         ← Back to pets
       </Link>
 
-      <div className="mt-6 grid md:grid-cols-2 gap-8">
+      <Reveal className="store-panel grid gap-6 p-4 md:grid-cols-2 md:gap-8 md:p-6">
 
         {/* Pet image */}
 
-        <div className="rounded-2xl overflow-hidden bg-gray-100">
-          <SafeImage key={pet.imageUrl} src={pet.imageUrl} alt={pet.name} className="w-full h-80" sizes="(max-width: 768px) 100vw, 512px" eager />
+        <div className="self-start overflow-hidden rounded-xl">
+          <SafeImage key={pet.imageUrl} src={pet.imageUrl} alt={pet.name} className="w-full aspect-4/3" sizes="(max-width: 768px) 100vw, 512px" eager />
         </div>
 
-        {/* Pet information */}
-
-        <div>
-
-          <h1 className="text-3xl font-bold text-gray-900">
-            {pet.name}
-          </h1>
-
-          <p className="mt-2 text-purple-700 font-medium">
-            {pet.type}
-          </p>
-
-          <div className="mt-6 space-y-4 text-gray-700">
-
-            <p>
-              <strong>Breed:</strong> {pet.breed || "Not specified"}
-            </p>
-
-            <p>
-              <strong>Age:</strong> {formatAge(pet.age) || "Not specified"}
-            </p>
-
-            <p>
-              <strong>Gender:</strong> {pet.gender || "Not specified"}
-            </p>
-
-            <p>
-              <strong>Health:</strong> {pet.health || "Not specified"}
-            </p>
-
-            <p>
-              <strong>Location:</strong> {pet.location || "Not specified"}
-            </p>
-
-            <p>
-              <strong>Status:</strong>{" "}
-              {pet.adopted ? "Adopted" : "Available for adoption"}
-            </p>
-
-            <div>
-              <strong>Description:</strong>
-              <p className="mt-2 whitespace-pre-line">
-                {pet.story || "No description available."}
-              </p>
-            </div>
-
+        <div className="pet-info">
+          <div>
+            <p className="font-semibold text-purple-700">{pet.type}{pet.adopted && " · Adopted"}</p>
+            <h1 className="store-page-title mt-1">{titleCase(pet.name)}</h1>
           </div>
 
-          {/* Actions */}
-
-          {isOwner && (
-            <Link
-              href="/my-pets"
-              className="inline-block mt-8 text-purple-700 font-medium underline"
-            >
-              Manage this pet in My Pets
-            </Link>
-          )}
-
           {!pet.adopted && !isOwner && user?.role !== "Admin" && (
-            <div className="mt-8">
-              <button
-                type="button"
-                onClick={() => setShowRequest(true)}
-                className="bg-purple-700 hover:bg-purple-800 text-white px-6 py-3 rounded-lg font-semibold"
-              >
-                Adopt / Express Interest
+            <div className="pet-ask">
+              <button type="button" onClick={() => setShowRequest(true)} className="store-button w-full">
+                <Heart size={18} aria-hidden="true" /> Ask to adopt {titleCase(pet.name)}
               </button>
             </div>
           )}
 
-          {pet.contact ? (
-            <p className="mt-4 text-sm text-slate-600">
-              Owner contact:{" "}
-              <a href={contactHref} className="text-purple-700 underline">{pet.contact}</a>
+          <dl className="pet-facts">
+            {facts.map(({ label, value, Icon }) => (
+              <div key={label}>
+                <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+                <dt>{label}</dt>
+                <dd>{value || "Not specified"}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <section>
+            <h2 className="store-panel-title">About {titleCase(pet.name)}</h2>
+            <p className="mt-2 whitespace-pre-line text-gray-700">
+              {meaningful(pet.story) || "The owner hasn’t added a story yet."}
             </p>
-          ) : (
-            <p className="mt-4 text-sm text-slate-600">
-              The owner’s contact is shown after your adoption request is approved.
-            </p>
+          </section>
+
+          {isOwner && (
+            <Link href="/my-pets" className="store-text-link">Manage this pet in My pets</Link>
           )}
 
+          <p className="text-sm text-gray-600">
+            {pet.contact ? (
+              <>Owner contact: <a href={contactHref} className="text-purple-700 underline">{pet.contact}</a></>
+            ) : "You’ll see the owner’s contact once they approve your request."}
+          </p>
+
           {notice && (
-            <p role="status" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+            <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">
               {notice}
             </p>
           )}
 
         </div>
-      </div>
+      </Reveal>
 
       {showRequest && (
         <AdoptionRequestModal
           pet={pet}
           onClose={() => setShowRequest(false)}
-          onSuccess={() => setNotice("Your adoption request was submitted successfully.")}
+          onSuccess={() => setNotice("Your adoption request was sent.")}
         />
       )}
 
