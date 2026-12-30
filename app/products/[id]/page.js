@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { cache } from "react";
+import { imageSrc } from "../../lib/images.mjs";
+import { pageMetadata } from "../../lib/site";
 import { notFound } from "next/navigation";
 import AddToCart from "../../components/AddToCart";
 import ProductCard from "../../components/ProductCard";
@@ -7,9 +10,18 @@ import { fetchProductById, fetchRelatedProducts } from "../../lib/products";
 
 export const dynamic = "force-dynamic";
 
+// The page and its metadata share one lookup
+const getProduct = cache(fetchProductById);
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const product = await getProduct(id).catch(() => null);
+  return product ? pageMetadata(product.name, product.description, imageSrc(product.image_url)) : {};
+}
+
 export default async function ProductDetail({ params }) {
   const { id } = await params;
-  const product = await fetchProductById(id);
+  const product = await getProduct(id);
 
   if (!product) notFound();
 
