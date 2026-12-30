@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { Heart, House, ShoppingBag, ShoppingCart } from "lucide-react";
+import CartDog from "./CartDog";
+import NavCat from "./NavCat";
 import Link from "./StoreLink";
 import { isActiveTab } from "../lib/nav.mjs";
 import { useApp } from "../providers";
@@ -28,6 +30,7 @@ export default function StoreTabs() {
           aria-label={href === "/cart" ? `Cart, ${cartCount} items` : undefined}
           aria-current={isActiveTab(pathname, href) ? "page" : undefined}
         >
+          {href === "/cart" && <CartDog />}
           <span className="store-tab-icon">
             <Icon size={21} aria-hidden="true" />
             {href === "/cart" && cartCount > 0 && <span key={cartCount} className="store-count">{cartCount}</span>}
@@ -35,6 +38,7 @@ export default function StoreTabs() {
           {label}
         </Link>
       ))}
+      <NavCat />
     </nav>
   );
 }

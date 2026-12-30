@@ -27,6 +27,25 @@ export async function login(email, password) {
   return { user: await syncUser() };
 }
 
+// Supabase sends the visitor to Google, then back to the login page with a session
+export async function loginWithGoogle() {
+  await run(supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin + "/login", queryParams: { prompt: "select_account" } },
+  }));
+}
+
+export async function isGoogleLoginOn() {
+  try {
+    const response = await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL + "/auth/v1/settings", {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    });
+    return Boolean((await response.json()).external?.google);
+  } catch {
+    return false;
+  }
+}
+
 export async function register(ownerName, email, password) {
   const data = await run(supabase.auth.signUp({ email, password, options: { data: { owner_name: ownerName } } }));
   if (!data.session) throw new Error("Account created. Check your email to confirm, then log in.");

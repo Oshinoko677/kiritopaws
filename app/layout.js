@@ -12,9 +12,20 @@ export const metadata = {
   description: "Shop pet supplies and help pets find a loving home.",
 };
 
+// Sets the theme before the first paint: the saved choice, or else the device setting
+const THEME_SCRIPT = `(function () {
+  var saved;
+  try { saved = localStorage.getItem("kiritopaws_theme"); } catch (e) {}
+  var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+})()`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col">
         <HideLinkPreview />
         <Providers>

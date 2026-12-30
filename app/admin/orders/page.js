@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
-import { fetchOrdersPage, setOrderStatus } from "../../lib/orders";
+import { fetchOrder, fetchOrdersPage, markRefunded, setOrderStatus } from "../../lib/orders";
+import { checkPayment, ONLINE } from "../../lib/payments";
+import PaymentBadge from "../../components/PaymentBadge";
 import { ADMIN_PAGE_SIZE } from "../../lib/paging.mjs";
 import Pagination from "../../components/Pagination";
 
@@ -41,10 +43,17 @@ export default function AdminOrders() {
     };
   }, [user, page]);
 
-  async function updateStatus(id, status) {
+  const updateStatus = (id, status) => change(id, () => setOrderStatus(id, status));
+  const recheck = (id) => change(id, async () => {
+    const state = await checkPayment(id);
+    if (state !== "paid") setMsg(`No completed payment found for order #${id}.`);
+    return fetchOrder(id);
+  });
+
+  async function change(id, action) {
     setMsg("");
     try {
-      const updated = await setOrderStatus(id, status);
+      const updated = await action();
       setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
     } catch (e) {
       setMsg(e.message);
@@ -103,6 +112,16 @@ export default function AdminOrders() {
                       >
                         {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
+                      <div className="mt-2 flex flex-col items-start gap-1 text-xs">
+                        <PaymentBadge order={o} />
+                        {o.paymentRef && <span className="text-slate-500">Ref: {o.paymentRef}</span>}
+                        {ONLINE.includes(o.paymentMethod) && o.paymentStatus === "Unpaid" && (
+                          <button type="button" onClick={() => recheck(o.id)} className="text-purple-700 underline">Check payment</button>
+                        )}
+                        {o.paymentStatus === "Refund due" && (
+                          <button type="button" onClick={() => change(o.id, () => markRefunded(o.id))} className="text-purple-700 underline">Mark as refunded</button>
+                        )}
+                      </div>
                     </td>
                     <td className="px-5 py-4 text-right font-semibold text-slate-900">Rs. {Number(o.total).toLocaleString()}</td>
                   </tr>

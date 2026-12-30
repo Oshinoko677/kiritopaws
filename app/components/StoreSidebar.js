@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "./StoreLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CirclePlus, ClipboardList, HeartHandshake, House, LogOut, PawPrint, Settings, UserRound, X } from "lucide-react";
+import { CatSleeping } from "./PetDrawings";
 import CategorySidebar from "./CategorySidebar";
 import { useApp } from "../providers";
 import { logout } from "../lib/auth";
@@ -108,7 +109,10 @@ export default function StoreSidebar({ onClose }) {
           <House size={19} strokeWidth={1.8} aria-hidden="true" /> Found a home
         </Link>
       </nav>
-      <SidebarAccount onNavigate={onClose} />
+      <div className="side-bottom">
+        <CatSleeping className="side-cat" />
+        <SidebarAccount onNavigate={onClose} />
+      </div>
     </div>
   );
 }

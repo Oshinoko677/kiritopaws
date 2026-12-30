@@ -4,6 +4,7 @@ import { ADMIN_PAGE_SIZE, pageRange } from "./paging.mjs";
 const toOrder = (o) => ({
   id: o.id, status: o.status, total: Number(o.total), fullName: o.full_name, phone: o.phone,
   address: o.address, createdAt: o.created_at,
+  paymentMethod: o.payment_method || "Cash on delivery", paymentStatus: o.payment_status || "Unpaid", paymentRef: o.payment_ref,
   items: (o.order_items || []).map((i) => ({ productId: i.product_id, name: i.name, qty: i.qty, price: Number(i.price) })),
 });
 const select = (options) =>
@@ -23,6 +24,15 @@ export async function fetchOrdersPage(page) {
 // The database decides who may set which status
 export async function setOrderStatus(id, status) {
   await run(supabase.rpc("set_order_status", { p_id: id, p_status: status }));
+  return fetchOrder(id);
+}
+
+export async function markRefunded(id) {
+  await run(supabase.rpc("mark_order_refunded", { p_id: id }));
+  return fetchOrder(id);
+}
+
+export async function fetchOrder(id) {
   return toOrder(await run(supabase.from("orders").select("*, order_items(*)").eq("id", id).single()));
 }
 

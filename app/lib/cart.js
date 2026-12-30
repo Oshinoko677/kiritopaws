@@ -1,5 +1,6 @@
 import { getUser } from "./auth";
 import { isSelected, summarize, withCurrentProducts, withSelection } from "./cartItems.mjs";
+import { ONLINE } from "./payments";
 import { fetchProductById, fetchProductsByIds } from "./products";
 import { supabase, run } from "./supabase";
 
@@ -51,14 +52,16 @@ export const selectCartItem = async (productId, selected) => save(withSelection(
 export const clearCart = async () => save([]);
 
 // Orders the selected items. The others stay in the cart.
-export async function checkout({ fullName, phone, address, shownTotal }) {
+export async function checkout({ fullName, phone, address, shownTotal, payment }) {
   const { selectedItems: ordered, total } = await refreshPrices();
   // Never place an order for a different amount than the shopper saw
   if (total !== shownTotal) throw new Error("Prices have changed. Check the new total, then place your order again.");
-  await run(supabase.rpc("place_order", {
+  const orderId = await run(supabase.rpc("place_order", {
     p_name: fullName, p_phone: phone, p_address: address,
     p_items: ordered.map((i) => ({ id: i.productId, qty: i.qty })),
+    ...(ONLINE.includes(payment) && { p_payment: payment }),
   }));
   const bought = new Set(ordered.map((i) => i.productId));
   save(read().filter((i) => !bought.has(i.productId)));
+  return orderId;
 }

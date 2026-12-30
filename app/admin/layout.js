@@ -19,6 +19,7 @@ import {
 import { logout as apiLogout } from "../lib/auth";
 import { useApp } from "../providers";
 import NotificationBell from "../components/NotificationBell";
+import ThemeToggle from "../components/ThemeToggle";
 
 const navigationSections = [
   {
@@ -178,6 +179,7 @@ export default function AdminLayout({ children }) {
           </div>
 
           <div className="ml-auto">
+            <ThemeToggle />
             <NotificationBell />
           </div>
 

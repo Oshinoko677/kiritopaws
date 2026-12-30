@@ -34,6 +34,17 @@ Taken with sample data.
    ```
 
 3. In Supabase, open the SQL Editor and run `supabase/setup.sql`. Run it again after it changes.
+   For Google login, turn on the Google provider under Authentication, and add `<site address>/login` to the redirect URLs. The button appears once it is on.
+   For online payments, run `supabase/setup.sql` again, then add the settings for eSewa, Khalti or both where the site is hosted (and to `.env.local`). None of them may start with `NEXT_PUBLIC_`:
+
+   ```
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+   ESEWA_PRODUCT_CODE=your-merchant-code
+   ESEWA_SECRET_KEY=your-esewa-secret
+   KHALTI_SECRET_KEY=your-khalti-live-secret-key
+   ```
+
+   Checkout offers each one once it is set up. Outside Vercel's production site, Khalti uses its free test site (keys from develop-admin.khalti.com). eSewa uses its test site when the code is `EPAYTEST`. The production site never accepts test payments. Refunds are made in the eSewa or Khalti merchant portal.
 4. Sign up in the app, then make that account an admin in the SQL Editor:
 
    ```sql

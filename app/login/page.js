@@ -1,18 +1,32 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { login, register, requestPasswordReset } from "../lib/auth";
+import GoogleLogin from "../components/GoogleLogin";
 import { useApp } from "../providers";
 
 export default function Login() {
   const router = useRouter();
-  const { refreshUser } = useApp();
+  const { user, refreshUser } = useApp();
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Runs after an email login and after coming back from Google
+  useEffect(() => {
+    if (user) router.replace(user.role === "Admin" ? "/admin" : "/");
+  }, [user, router]);
+
+  // Google sends people back here with an error if they cancel
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search + "&" + window.location.hash.slice(1));
+    const error = params.get("error");
+    if (!error) return;
+    Promise.resolve().then(() => setMsg(error === "access_denied" ? "Google login was cancelled." : "Google login didn’t work. Please try again."));
+  }, []);
 
 async function submit(e) {
   e.preventDefault();
@@ -21,14 +35,10 @@ async function submit(e) {
   if (mode === "signup" && !ownerName.trim()) return setMsg("Enter a display name.");
   setBusy(true);
   try {
-    let data;
-    if (mode === "signup") data = await register(ownerName.trim(), email, password);
-    else data = await login(email, password);
+    if (mode === "signup") await register(ownerName.trim(), email, password);
+    else await login(email, password);
 
     refreshUser();
-
-    const role = data?.user?.role || JSON.parse(localStorage.getItem("kiritopaws_user") || "{}").role;
-    router.push(role === "Admin" ? "/admin" : "/");
   } catch (err) {
     setMsg(err.message || "Something went wrong.");
   } finally {
@@ -56,6 +66,7 @@ async function submit(e) {
         <h1 className="store-panel-title mb-5">
           {mode === "login" ? "Log in" : "Create your account"}
         </h1>
+        <GoogleLogin onError={setMsg} />
         <form onSubmit={submit}>
         {mode === "signup" && (
           <label className={label}>

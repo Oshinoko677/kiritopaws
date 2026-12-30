@@ -11,3 +11,10 @@ test("orders work on an older table that requires a total", async () => {
   await as(buyer, "select place_order('Sita', '9800000000', 'Patan', $1::jsonb)", [JSON.stringify([{ id: product, qty: 2 }])]);
   assert.equal(Number((await one("select total from orders")).total), 700);
 });
+
+test("a Google account gets its name from Google", async () => {
+  const { db, one } = await createDb();
+  const id = "00000000-0000-0000-0000-0000000000aa";
+  await db.query("insert into auth.users(id, email, raw_user_meta_data) values ($1, 'g@test.local', $2)", [id, { full_name: "Sita Rai" }]);
+  assert.equal((await one("select owner_name from profiles where id = $1", [id])).owner_name, "Sita Rai");
+});

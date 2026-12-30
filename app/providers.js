@@ -14,6 +14,7 @@ export default function Providers({ children }) {
   const [authReady, setAuthReady] = useState(false);
   const [cart, setCart] = useState(EMPTY_CART);
   const [unread, setUnread] = useState(0);
+  const [cartAdds, setCartAdds] = useState(0); // goes up on each add, so the cart can react
 
   const refreshUnread = useCallback(async () => {
     try {
@@ -74,6 +75,7 @@ export default function Providers({ children }) {
   async function add(productId, qty = 1) {
     const data = await addToCart(Number(productId), Number(qty));
     setCart(data && data.items ? data : EMPTY_CART);
+    setCartAdds((n) => n + 1);
   }
 
   async function setQty(productId, qty) {
@@ -112,6 +114,7 @@ export default function Providers({ children }) {
         selectItem: select,
         cartCount: cart?.itemCount || 0,
         cartTotal: cart?.total || 0,
+        cartAdds,
         addToCart: add,
         setQty,
         removeFromCart: remove,

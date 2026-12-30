@@ -50,7 +50,7 @@ export default function FaqSection() {
             <p>These pets are marked as adopted on KiritoPaws. You can see them on the <Link href="/pets-found-home">Pets who found a home</Link> page.</p>
           </FaqItem>
           <FaqItem question="How do I pay for my order?">
-            <p>KiritoPaws uses cash on delivery. After placing an order, you can check its status under <Link href="/orders">My orders</Link>.</p>
+            <p>Pay with cash when your order arrives. If eSewa or Khalti is shown at checkout, you can pay online instead. After placing an order, you can check its status under <Link href="/orders">My orders</Link>.</p>
           </FaqItem>
         </div>
       </section>

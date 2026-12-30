@@ -4,7 +4,10 @@ import Link from "./StoreLink";
 import { CirclePlus, Heart, House, Menu, PawPrint, Search, ShoppingBag, ShoppingCart } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "../providers";
+import CartDog from "./CartDog";
+import NavCat from "./NavCat";
 import NotificationBell from "./NotificationBell";
+import ThemeToggle from "./ThemeToggle";
 import { useStoreNavigation } from "./StoreNavigation";
 import { isActiveTab } from "../lib/nav.mjs";
 
@@ -53,12 +56,14 @@ export default function Header({ onOpenSidebar, sidebarOpen }) {
               <Icon size={16} aria-hidden="true" /> {label}
             </Link>
           ))}
+          <NavCat />
         </nav>
         <form onSubmit={search} role="search" aria-label="Search products" className="store-search">
           <input type="search" name="q" placeholder="Search products" aria-label="Search products" />
           <button aria-label="Submit search" type="submit"><Search size={17} aria-hidden="true" /></button>
         </form>
         <div className="store-header-actions">
+          <ThemeToggle />
           <NotificationBell />
           <Link
             href="/cart"
@@ -67,6 +72,7 @@ export default function Header({ onOpenSidebar, sidebarOpen }) {
             aria-label={`Cart, ${cartCount} items`}
             aria-current={pathname === "/cart" ? "page" : undefined}
           >
+            <CartDog />
             <ShoppingCart size={19} aria-hidden="true" />
             <span className="store-cart-label">Cart</span>
             {cartCount > 0 && <span key={cartCount} className="store-count">{cartCount}</span>}
