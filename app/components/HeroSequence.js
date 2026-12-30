@@ -17,7 +17,6 @@ export default function HeroSequence({ children }) {
     media.add("(min-width: 961px) and (min-height: 780px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.to(copy, {
         y: -36,
-        opacity: 0.7,
         ease: "none",
         scrollTrigger: {
           trigger: section.parentElement,

@@ -31,6 +31,7 @@
   --store-accent: var(--color-purple-700);
   --store-surface: #fff;
   --store-side: #f2ece4;
+  --store-selected: #e6dcf7;
   --store-side-hover: #e7dfd4;
   --store-button: var(--color-purple-700);
   --store-button-hover: var(--color-purple-800);
@@ -45,6 +46,7 @@
   --store-paper: #17161a;
   --store-surface: #211f25;
   --store-side: #121115;
+  --store-selected: #3b2f55;
   --store-side-hover: #28262d;
   --store-ink: #f0eef3;
   --store-muted: #b3aebb;
@@ -220,8 +222,6 @@ body:has(.store-drawer[open]) { overflow: hidden; }
   white-space: nowrap;
 }
 
-/* The cat's seat, 74% down its drawing, rests on the top edge of the tab */
-.nav-cat { position: absolute; left: 0; bottom: 100%; width: 1.65rem; margin-bottom: -.5rem; pointer-events: none; visibility: hidden; }
 .cart-dog { position: absolute; left: 50%; bottom: calc(100% - .4rem); width: 1.7rem; margin-left: -.85rem; overflow: hidden; pointer-events: none; visibility: hidden; }
 
 .store-nav a {
@@ -234,7 +234,7 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 }
 .store-nav a:hover { color: var(--store-accent); background: var(--color-purple-50); }
 .store-nav a[aria-current="page"],
-.store-icon-button[aria-current="page"] { background: var(--store-ink); color: var(--store-paper); }
+.store-icon-button[aria-current="page"] { background: var(--store-selected); color: var(--store-accent); }
 
 .store-search {
   display: flex;
@@ -369,6 +369,10 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 .pay-option:has(:checked) { border-color: var(--store-accent); background: var(--color-purple-50); }
 .pay-option input { width: 1.1rem; height: 1.1rem; accent-color: var(--store-accent); }
 .pay-option small { display: block; color: var(--store-muted); }
+html[data-page-loading] .page-content, html:not([data-page-loading]) .page-skeleton { display: none; }
+.skeleton { border-radius: .6rem; background: var(--store-line); }
+.skeleton.rounded-full { border-radius: 2rem; }
+.skeleton.rounded-none { border-radius: 0; }
 .login-divider { display: flex; align-items: center; gap: .75rem; margin: 1.1rem 0; color: var(--store-muted); font-size: .85rem; }
 .login-divider::before, .login-divider::after { content: ""; flex: 1; border-top: 1px solid var(--store-line); }
 
@@ -383,7 +387,7 @@ body:has(.store-drawer[open]) { overflow: hidden; }
   font-weight: 600;
 }
 .store-chip:not([aria-current]):hover { border-color: var(--color-purple-300); background: var(--color-purple-50); }
-.store-chip[aria-current] { border-color: var(--store-ink); background: var(--store-ink); color: var(--store-paper); }
+.store-chip[aria-current] { border-color: var(--store-selected); background: var(--store-selected); color: var(--store-accent); }
 
 .store-back { display: inline-flex; margin-bottom: 1rem; }
 .store-lede { margin-top: .5rem; color: var(--store-muted); }
@@ -448,6 +452,7 @@ body:has(.store-drawer[open]) { overflow: hidden; }
   .store-text-link:hover svg { translate: 3px 0; }
   .faq-item summary svg { transition: transform .28s ease-out; }
   .side-cat [data-part="body"] { transform-origin: 50% 100%; transform-box: fill-box; animation: breathe 3.6s ease-in-out infinite; }
+  .skeleton { animation: skeleton 1.3s ease-in-out infinite alternate; }
   .store-brand:hover svg { animation: paw-wave .7s ease-in-out; }
   .store-count { animation: count-pop .35s ease-out; }
   .faq-popover {
@@ -476,6 +481,7 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 @keyframes toast-in { from { opacity: 0; translate: 0 1rem; } }
 
 @keyframes breathe { 50% { transform: scaleY(1.06); } }
+@keyframes skeleton { from { opacity: .85; } to { opacity: .4; } }
 @keyframes paw-wave { 20%, 60% { rotate: -18deg; } 40%, 80% { rotate: 16deg; } }
 
 @keyframes count-pop {
@@ -545,7 +551,7 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 }
 .side-link svg { flex: none; color: var(--store-accent); }
 .side-link:hover { background: var(--store-side-hover); }
-.side-link[aria-current="page"], .side-link[aria-current="page"] svg { background: var(--store-ink); color: var(--store-paper); }
+.side-link[aria-current="page"] { background: var(--store-selected); color: var(--store-accent); }
 .side-phone-only { display: none; }
 
 .side-bottom { margin-top: auto; }
@@ -683,9 +689,13 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 .store-footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 .store-footer nav a:hover { text-decoration: underline; }
 
+/* Small enough to fit in the page margin, so it does not cover links */
 .faq-launcher {
   position: fixed;
-  right: 1.25rem;
+  right: .4rem;
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
   bottom: 1.25rem;
   z-index: 19;
   box-shadow: 0 5px 16px #211f2626;
@@ -770,7 +780,6 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 @media (max-width: 600px) {
   :root:has(.store-tabs) { --tabs-height: calc(3.75rem + env(safe-area-inset-bottom, 0px)); }
   .store-frame { padding-bottom: var(--tabs-height, 0px); }
-  .store-header { position: relative; }
   .store-header-inner { grid-template-columns: 1fr auto; gap: .35rem 1rem; padding-block: .55rem .5rem; }
   .store-toast-area { bottom: calc(var(--tabs-height) + 3rem); }
   .store-header-actions { grid-column: 2; grid-row: 1; }
@@ -789,12 +798,11 @@ body:has(.store-drawer[open]) { overflow: hidden; }
     border-top: 1px solid var(--store-line);
     background: var(--store-surface);
   }
-  .store-tabs .nav-cat { width: 2rem; margin-bottom: -.6rem; }
   .store-tabs .cart-dog { bottom: 100%; width: 2.4rem; margin-left: -1.2rem; }
   .store-tabs a { position: relative; display: grid; place-items: center; align-content: center; gap: .15rem; color: var(--store-muted); font-size: .75rem; font-weight: 600; }
   .store-tab-icon { position: relative; display: grid; place-items: center; width: 3.25rem; height: 1.8rem; border-radius: 2rem; transition: background-color .2s ease-out; }
   .store-tabs a[aria-current="page"] { color: var(--store-accent); }
-  .store-tabs a[aria-current="page"] .store-tab-icon { background: var(--color-purple-100); }
+  .store-tabs a[aria-current="page"] .store-tab-icon { background: var(--store-selected); }
   .store-tab-icon .store-count { top: -.1rem; right: .3rem; }
 
   .faq-launcher { bottom: calc(var(--tabs-height) + 1rem); }

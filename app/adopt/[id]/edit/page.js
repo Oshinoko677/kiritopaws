@@ -1,5 +1,6 @@
 "use client";
 
+import Skeleton from "../../../components/Skeleton";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "../../../components/StoreLink";
@@ -68,7 +69,7 @@ export default function EditPet() {
   }
 
   if (!user || !form) {
-    return <main className="store-shell store-directory store-narrow">{error || "Loading..."}</main>;
+    return <main className="store-shell store-directory store-narrow">{error || <Skeleton kind="form" />}</main>;
   }
   if (user.id !== ownerId && user.role !== "Admin") {
     return <main className="store-shell store-directory store-narrow">You can only edit your own pets.</main>;

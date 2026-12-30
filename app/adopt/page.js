@@ -1,5 +1,6 @@
 "use client";
 
+import Skeleton from "../components/Skeleton";
 import { Suspense, useEffect, useState } from "react";
 import Link from "../components/StoreLink";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -14,11 +15,9 @@ import Reveal from "../components/Reveal";
 import Pagination from "../components/Pagination";
 import AdoptionRequestModal from "../components/AdoptionRequestModal";
 import { useApp } from "../providers";
-import { useStoreNavigation } from "../components/StoreNavigation";
 
 function Adopt() {
   const router = useRouter();
-  const { navigate } = useStoreNavigation();
   const searchParams = useSearchParams();
   const { user } = useApp();
   const type = searchParams.get("type") || "";
@@ -62,7 +61,7 @@ function Adopt() {
     event.preventDefault();
     const value = new FormData(event.currentTarget).get("location").trim();
     const href = hrefFor({ location: value });
-    if (!navigate(href)) router.push(href);
+    router.push(href);
   }
 
   function openRequest(pet) {
@@ -135,7 +134,7 @@ function Adopt() {
 
       {/* Loading */}
 
-      {loading && <p className="mt-6 text-gray-500">Loading pets...</p>}
+      {loading && <Skeleton kind="cards" label="Loading pets" />}
 
       {/* Error */}
 

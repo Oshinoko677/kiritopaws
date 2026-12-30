@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "../components/Skeleton";
 import Link from "../components/StoreLink";
 import Reveal from "../components/Reveal";
 import StoreMessage from "../components/StoreMessage";
@@ -107,7 +108,7 @@ export default function Orders() {
     setPayingId(null);
   }
 
-  if (!authReady) return <main className="store-shell store-directory store-narrow">Loading...</main>;
+  if (!authReady) return <main className="store-shell store-directory store-narrow"><Skeleton kind="list" /></main>;
   if (!user) {
     return (
       <StoreMessage Icon={ClipboardList} title="Log in to see your orders" actions={<Link href="/login" className="store-button">Log in</Link>} />
@@ -133,7 +134,7 @@ export default function Orders() {
           {error}
         </p>
       )}
-      {orders === null && <p className="mt-4 text-gray-500">Loading...</p>}
+      {orders === null && <Skeleton kind="list" />}
       {orders && orders.length === 0 && (
         <p className="mt-4 text-gray-500">
           No orders yet. <Link href="/products" className="text-purple-700 underline">Start shopping</Link>

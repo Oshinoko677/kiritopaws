@@ -1,6 +1,7 @@
 
 "use client";
 
+import Skeleton from "../components/Skeleton";
 import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "../components/StoreLink";
@@ -18,7 +19,7 @@ import Pagination from "../components/Pagination";
 export default function MyPets() {
   const { user, authReady } = useApp();
 
-  if (!authReady) return <main className="store-shell store-directory">Loading...</main>;
+  if (!authReady) return <main className="store-shell store-directory"><Skeleton kind="cards" /></main>;
   if (!user) {
     return (
       <StoreMessage Icon={PawPrint} title="Log in to see your pets" actions={<Link href="/login" className="store-button">Log in</Link>} />
@@ -114,9 +115,7 @@ function PetList() {
       {/* Loading */}
 
       {loading && (
-        <p className="mt-8 text-gray-500">
-          Loading your pets...
-        </p>
+        <Skeleton kind="cards" label="Loading your pets" />
       )}
 
       {/* Error */}

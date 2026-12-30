@@ -1,5 +1,6 @@
 "use client";
 
+import Skeleton from "../../components/Skeleton";
 import SafeImage from "../../components/SafeImage";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -70,7 +71,7 @@ export default function AdoptionRequests() {
   }
 
   if (!authReady || !user || user.role !== "Admin") {
-    return <main className="p-6 text-black">Checking access...</main>;
+    return <Skeleton kind="rows" label="Checking access" />;
   }
 
   return (
@@ -95,7 +96,7 @@ export default function AdoptionRequests() {
       {error && (
         <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
       )}
-      {requests === null && <p className="text-slate-500">Loading adoption requests...</p>}
+      {requests === null && <Skeleton kind="rows" label="Loading adoption requests" />}
       {requests && requests.length === 0 && (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-slate-500">No adoption requests match this filter.</p>
       )}

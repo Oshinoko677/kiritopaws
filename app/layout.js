@@ -3,7 +3,6 @@ import Providers from "./providers";
 import HideLinkPreview from "./components/HideLinkPreview";
 import Feedback from "./components/Feedback";
 import StoreFrame from "./components/StoreFrame";
-import StoreNavigation from "./components/StoreNavigation";
 import { SITE_URL } from "./lib/site";
 
 export const metadata = {
@@ -29,9 +28,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-screen flex flex-col">
         <HideLinkPreview />
         <Providers>
-          <StoreNavigation>
-            <Feedback><StoreFrame>{children}</StoreFrame></Feedback>
-          </StoreNavigation>
+          <Feedback><StoreFrame>{children}</StoreFrame></Feedback>
         </Providers>
       </body>
     </html>

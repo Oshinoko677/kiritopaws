@@ -1,21 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useStoreNavigation } from "./StoreNavigation";
+import Link, { useLinkStatus } from "next/link";
+import { useAnnouncePage } from "../lib/pendingPage";
 
-export default function StoreLink({ href, onNavigate, replace, scroll, ...props }) {
-  const navigation = useStoreNavigation();
+function Announce({ href }) {
+  useAnnouncePage(href, useLinkStatus().pending);
+  return null;
+}
 
-  function handleNavigate(event) {
-    let canceled = false;
-    onNavigate?.({
-      preventDefault() {
-        canceled = true;
-        event.preventDefault();
-      },
-    });
-    if (!canceled && navigation?.navigate(href, { replace, scroll })) event.preventDefault();
-  }
-
-  return <Link {...props} href={href} replace={replace} scroll={scroll} onNavigate={handleNavigate} />;
+export default function StoreLink({ children, ...props }) {
+  return <Link {...props}>{children}<Announce href={props.href} /></Link>;
 }

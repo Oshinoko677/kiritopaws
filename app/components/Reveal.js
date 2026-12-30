@@ -1,15 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 
-const subscribe = () => () => {};
-
-// Fades content up once, when it first scrolls into view
+// Fades content up once, when it first scrolls into view.
+// Content already on screen shows at once, so changing page never looks blurry.
 export default function Reveal({ children, className, perItem = false }) {
   const container = useRef(null);
-  const hydrating = useSyncExternalStore(subscribe, () => false, () => true);
-  const [fromServer] = useState(hydrating);
 
   useLayoutEffect(() => {
     const element = container.current;
@@ -17,8 +14,7 @@ export default function Reveal({ children, className, perItem = false }) {
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const targets = (perItem ? Array.from(element.children) : [element]).filter(
-        // Server-rendered content on screen has already been painted, so hiding it would flash
-        (target) => !fromServer || target.getBoundingClientRect().top > window.innerHeight
+        (target) => target.getBoundingClientRect().top > window.innerHeight
       );
       if (!targets.length) return;
 
@@ -46,7 +42,7 @@ export default function Reveal({ children, className, perItem = false }) {
     });
 
     return () => media.revert();
-  }, [perItem, fromServer]);
+  }, [perItem]);
 
   return <div ref={container} className={className}>{children}</div>;
 }

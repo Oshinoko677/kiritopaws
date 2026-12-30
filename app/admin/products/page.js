@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "../../components/Skeleton";
 import { useFeedback } from "../../components/Feedback";
 import PhotoInput from "../../components/PhotoInput";
 import { useEffect, useState } from "react";
@@ -150,7 +151,7 @@ export default function AdminProducts() {
   }
 
   if (!authReady || !user || user.role !== "Admin") {
-    return <main className="p-6 text-black">Checking access...</main>;
+    return <Skeleton kind="rows" label="Checking access" />;
   }
 
   const box = "w-full border border-purple-200 rounded-xl px-3 py-2 text-black mb-2 bg-purple-50 outline-none focus:border-purple-400";
@@ -203,7 +204,7 @@ export default function AdminProducts() {
         value={search}
         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
       />
-      {products === null && <p className="text-gray-500">Loading...</p>}
+      {products === null && <Skeleton kind="rows" />}
       {products && products.length === 0 && <p className="text-gray-500">No products.</p>}
 
       {products && products.length > 0 && (

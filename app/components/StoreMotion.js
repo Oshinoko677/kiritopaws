@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { gsap } from "gsap";
-import { useStoreNavigation } from "./StoreNavigation";
 
 // Keep in step with the matching selector in globals.css
 const INTERACTIVE = "[data-motion], button, .store-button, .store-nav a, .side-link, .store-chip";
@@ -21,8 +20,6 @@ function clearInteraction(element) {
 }
 
 export default function StoreMotion({ children }) {
-  const { content } = useStoreNavigation();
-
   useEffect(() => {
     const media = gsap.matchMedia();
 
@@ -113,7 +110,7 @@ export default function StoreMotion({ children }) {
   }, []);
 
   return (
-    <div ref={content} className="store-route flex-1 pb-12">
+    <div data-pull className="store-route flex-1 pb-12">
       {children}
     </div>
   );

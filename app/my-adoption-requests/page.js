@@ -1,5 +1,6 @@
 "use client";
 
+import Skeleton from "../components/Skeleton";
 import SafeImage from "../components/SafeImage";
 import { useEffect, useState } from "react";
 import Link from "../components/StoreLink";
@@ -49,7 +50,7 @@ export default function MyAdoptionRequests() {
     };
   }, [user]);
 
-  if (!authReady) return <main className="store-shell store-directory store-narrow">Loading...</main>;
+  if (!authReady) return <main className="store-shell store-directory store-narrow"><Skeleton kind="list" /></main>;
   if (!user) {
     return (
       <StoreMessage Icon={HeartHandshake} title="Log in to see your adoption requests" actions={<Link href="/login" className="store-button">Log in</Link>} />
@@ -68,7 +69,7 @@ export default function MyAdoptionRequests() {
         </Link>
       </div>
 
-      {requests === null && <p className="mt-8 text-gray-500">Loading your adoption requests...</p>}
+      {requests === null && <Skeleton kind="list" label="Loading your adoption requests" />}
       {error && (
         <div className="mt-8 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
           <p>{error}</p>

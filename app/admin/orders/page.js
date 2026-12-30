@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "../../components/Skeleton";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../../providers";
@@ -61,7 +62,7 @@ export default function AdminOrders() {
   }
 
   if (!authReady || !user || user.role !== "Admin") {
-    return <main className="p-6 text-black">Checking access...</main>;
+    return <Skeleton kind="rows" label="Checking access" />;
   }
 
   return (
@@ -71,7 +72,7 @@ export default function AdminOrders() {
         <p className="mt-1 text-sm text-slate-500">Review customer orders and update fulfillment status.</p>
       </div>
       {msg && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{msg}</p>}
-      {orders === null && <p className="text-gray-500">Loading orders...</p>}
+      {orders === null && <Skeleton kind="rows" label="Loading orders" />}
       {orders && orders.length === 0 && <p className="text-gray-500">No orders yet.</p>}
 
       {orders && orders.length > 0 && (

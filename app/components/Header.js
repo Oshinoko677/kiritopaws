@@ -1,14 +1,14 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "./StoreLink";
 import { CirclePlus, Heart, House, Menu, PawPrint, Search, ShoppingBag, ShoppingCart } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "../providers";
 import CartDog from "./CartDog";
-import NavCat from "./NavCat";
 import NotificationBell from "./NotificationBell";
 import ThemeToggle from "./ThemeToggle";
-import { useStoreNavigation } from "./StoreNavigation";
+import { useAnnouncePage } from "../lib/pendingPage";
 import { isActiveTab } from "../lib/nav.mjs";
 
 const links = [
@@ -21,14 +21,15 @@ const links = [
 export default function Header({ onOpenSidebar, sidebarOpen }) {
   const { cartCount } = useApp();
   const router = useRouter();
-  const { navigate } = useStoreNavigation();
+  const [searching, startSearch] = useTransition();
+  useAnnouncePage("/products", searching);
   const pathname = usePathname();
 
   function search(event) {
     event.preventDefault();
     const query = new FormData(event.currentTarget).get("q").trim();
     const href = query ? "/products?q=" + encodeURIComponent(query) : "/products";
-    if (!navigate(href)) router.push(href);
+    startSearch(() => router.push(href));
   }
 
   return (
@@ -52,11 +53,10 @@ export default function Header({ onOpenSidebar, sidebarOpen }) {
         </div>
         <nav className="store-nav" aria-label="Main navigation">
           {links.map(({ label, href, Icon }) => (
-            <Link key={href} href={href} aria-current={isActiveTab(pathname, href) ? "page" : undefined}>
+            <Link key={href} href={href} prefetch aria-current={isActiveTab(pathname, href) ? "page" : undefined}>
               <Icon size={16} aria-hidden="true" /> {label}
             </Link>
           ))}
-          <NavCat />
         </nav>
         <form onSubmit={search} role="search" aria-label="Search products" className="store-search">
           <input type="search" name="q" placeholder="Search products" aria-label="Search products" />

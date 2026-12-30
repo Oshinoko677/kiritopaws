@@ -1,19 +1,21 @@
 "use client";
 
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { PRODUCT_SORTS } from "../lib/constants";
 import Link from "./StoreLink";
-import { useStoreNavigation } from "./StoreNavigation";
+import { useAnnouncePage } from "../lib/pendingPage";
 
 // sortHrefs holds the address for each sort option
 export default function ProductFilters({ total, sort, sortHrefs, inStock, stockHref }) {
   const router = useRouter();
-  const { navigate } = useStoreNavigation();
+  const [pending, startChange] = useTransition();
+  useAnnouncePage("/products", pending);
 
   function changeSort(event) {
     const href = sortHrefs[event.target.value];
-    if (!navigate(href)) router.push(href);
+    startChange(() => router.push(href));
   }
 
   return (

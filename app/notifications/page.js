@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "../components/Skeleton";
 import Link from "../components/StoreLink";
 import Reveal from "../components/Reveal";
 import StoreMessage from "../components/StoreMessage";
@@ -33,7 +34,7 @@ export default function Notifications() {
     };
   }, [user, refreshUnread]);
 
-  if (!authReady) return <main className="store-shell store-directory store-narrow">Loading...</main>;
+  if (!authReady) return <main className="store-shell store-directory store-narrow"><Skeleton kind="list" /></main>;
   if (!user) {
     return (
       <StoreMessage Icon={Bell} title="Log in to see your notifications" actions={<Link href="/login" className="store-button">Log in</Link>} />
@@ -44,7 +45,7 @@ export default function Notifications() {
     <main className="store-shell store-directory store-narrow">
       <h1 className="store-page-title">Notifications</h1>
       {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
-      {!error && items === null && <p className="mt-4 text-gray-500">Loading...</p>}
+      {!error && items === null && <Skeleton kind="list" />}
       {items?.length === 0 && <p className="mt-4 text-gray-500">Nothing yet.</p>}
       {items?.length > 0 && <Reveal className="mt-6 space-y-3" perItem>
         {items.map((n) => (

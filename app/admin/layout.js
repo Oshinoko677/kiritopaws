@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -19,6 +19,7 @@ import {
 import { logout as apiLogout } from "../lib/auth";
 import { useApp } from "../providers";
 import NotificationBell from "../components/NotificationBell";
+import SmoothScroll from "../components/SmoothScroll";
 import ThemeToggle from "../components/ThemeToggle";
 
 const navigationSections = [
@@ -51,6 +52,7 @@ export default function AdminLayout({ children }) {
   const router = useRouter();
   const { user, refreshUser } = useApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const page = useRef(null);
   const [profileOpen, setProfileOpen] = useState(false);
 
   function handleLogout() {
@@ -227,7 +229,8 @@ export default function AdminLayout({ children }) {
           </div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
+        <SmoothScroll wrapper={page} />
+        <main ref={page} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8"><div data-pull>{children}</div></main>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "../components/Skeleton";
 import Link from "../components/StoreLink";
 import StoreMessage from "../components/StoreMessage";
 import { ShoppingCart } from "lucide-react";
@@ -31,7 +32,7 @@ export default function Checkout() {
 
   const box = "store-input";
 
-  if (!authReady) return <main className="store-shell store-directory store-narrow">Loading...</main>;
+  if (!authReady) return <main className="store-shell store-directory store-narrow"><Skeleton kind="form" /></main>;
 
   if (!user) {
     return (

@@ -5,7 +5,7 @@ import FaqLink from "./FaqLink";
 
 export default function StoreFooter() {
   return (
-    <footer className="store-footer">
+    <footer className="store-footer" data-pull>
       <AdoptionImpact />
       <div className="store-shell store-footer-inner">
         <Link href="/" className="store-brand"><PawPrint size={20} aria-hidden="true" /> KiritoPaws</Link>

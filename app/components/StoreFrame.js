@@ -6,6 +6,9 @@ import { gsap } from "gsap";
 import Header from "./Header";
 import StoreMotion from "./StoreMotion";
 import FaqSection from "./FaqSection";
+import PageLoading from "./PageLoading";
+import { usePendingPage } from "../lib/pendingPage";
+import SmoothScroll from "./SmoothScroll";
 import StoreFooter from "./StoreFooter";
 import StoreSidebar from "./StoreSidebar";
 import StoreTabs from "./StoreTabs";
@@ -13,6 +16,7 @@ import StoreTabs from "./StoreTabs";
 export default function StoreFrame({ children }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const loadingPage = usePendingPage();
   const drawer = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -77,10 +81,11 @@ export default function StoreFrame({ children }) {
           <StoreSidebar />
         </aside>
       )}
+      {!isAdmin && <SmoothScroll />}
       <div className="store-main">
         {!isAdmin && <Header onOpenSidebar={openSidebar} sidebarOpen={sidebarOpen} />}
-        <StoreMotion>{children}</StoreMotion>
-        {pathname === "/" && (
+        <StoreMotion><PageLoading>{children}</PageLoading></StoreMotion>
+        {pathname === "/" && !loadingPage && (
           <>
             <StoreFooter />
             <FaqSection />

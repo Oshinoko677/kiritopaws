@@ -1,5 +1,6 @@
 "use client";
 
+import Skeleton from "../../components/Skeleton";
 import { useFeedback } from "../../components/Feedback";
 import SafeImage from "../../components/SafeImage";
 import { useEffect, useState } from "react";
@@ -77,7 +78,7 @@ export default function AdminPets() {
   }
 
   if (!authReady || !user || user.role !== "Admin") {
-    return <main className="p-6 text-black">Checking access...</main>;
+    return <Skeleton kind="rows" label="Checking access" />;
   }
 
   return (
@@ -123,7 +124,7 @@ export default function AdminPets() {
         </select>
       </div>
 
-      {pets === null && <p className="text-slate-500">Loading pet listings...</p>}
+      {pets === null && <Skeleton kind="rows" label="Loading pet listings" />}
       {pets && pets.length === 0 && (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-slate-500">
           No pet listings match the selected filters.

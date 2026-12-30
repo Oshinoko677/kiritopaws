@@ -26,8 +26,8 @@ export default function FaqSection() {
 
   return (
     <>
-      <button type="button" className="store-button faq-launcher" popoverTarget="faq" aria-haspopup="dialog" data-motion="control">
-        <CircleHelp size={18} aria-hidden="true" /> FAQ
+      <button type="button" className="store-button faq-launcher" popoverTarget="faq" aria-haspopup="dialog" aria-label="FAQ" title="FAQ" data-motion="control">
+        <CircleHelp size={21} aria-hidden="true" />
       </button>
       <section ref={panel} id="faq" className="faq-popover" popover="auto" role="dialog" aria-labelledby="faq-title">
         <div className="faq-popover-heading">

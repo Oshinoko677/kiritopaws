@@ -1,6 +1,7 @@
 
 "use client";
 
+import Skeleton from "../../components/Skeleton";
 import SafeImage from "../../components/SafeImage";
 import Reveal from "../../components/Reveal";
 import { useEffect, useState } from "react";
@@ -51,7 +52,7 @@ export default function PetDetails() {
   if (loading) {
     return (
       <main className="store-shell store-directory">
-        <p className="text-gray-500">Loading pet details...</p>
+        <Skeleton kind="detail" label="Loading pet details" />
       </main>
     );
   }

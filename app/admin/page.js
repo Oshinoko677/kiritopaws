@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "../components/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,7 +26,7 @@ export default function AdminHome() {
   }, [user]);
 
   if (!authReady || !user || user.role !== "Admin") {
-    return <main className="p-6 text-black">Checking access...</main>;
+    return <Skeleton kind="rows" label="Checking access" />;
   }
 
   return (
@@ -35,7 +36,7 @@ export default function AdminHome() {
         <p className="mt-1 text-sm text-slate-500">Live store performance from the backend.</p>
       </div>
       {msg && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{msg}</p>}
-      {stats === null && <p className="text-gray-500">Loading dashboard...</p>}
+      {stats === null && <Skeleton kind="rows" label="Loading dashboard" />}
 
       {stats && (
         <>
